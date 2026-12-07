@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}About & How It Works | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="section-header">
+        <span class="section-kicker">ABOUT CYBERLEARN</span>
+        <h1 class="page-title">Learn Smart. Stay Safe. <span class="gradient-text">Be Cyber Aware.</span></h1>
+        <p class="section-subtitle">
+            CyberLearn is an interactive cybersecurity learning and awareness platform built to help college students
+            and beginners build practical digital defense habits safely.
+        </p>
+    </div>
+
+    <!-- Why Awareness Matters & What CyberLearn Is -->
+    <div class="dashboard-two-col" style="margin-bottom: 2.5rem;">
+        <article class="panel-card">
+            <span class="section-kicker">WHAT IS CYBERLEARN?</span>
+            <h2 class="lesson-subhead">A Safe Training Ground for Beginners</h2>
+            <p class="lesson-prose">
+                Many cybersecurity resources are packed with confusing jargon or advanced tools. CyberLearn breaks
+                essential online safety concepts—from phishing emails and weak passwords to 2FA and personal data
+                protection—into plain English paired with safe, fictional practice labs.
+            </p>
+        </article>
+
+        <article class="panel-card">
+            <span class="section-kicker">WHY IT MATTERS</span>
+            <h2 class="lesson-subhead">Protecting College Students Everyday</h2>
+            <p class="lesson-prose">
+                College students are frequently targeted by fake scholarship scams, lookalike campus portal emails,
+                and public Wi-Fi risks. Understanding warning signs early helps protect your personal accounts,
+                academic work, and digital identity before mistakes happen.
+            </p>
+        </article>
+    </div>
+
+    <!-- How Students Use the Platform (3-Step Process) -->
+    <div class="section-header" style="margin-bottom: 1.75rem;">
+        <span class="section-kicker">HOW STUDENTS USE CYBERLEARN</span>
+        <h2 class="section-title">Your 3-Step Learning Workflow</h2>
+    </div>
+
+    <div class="steps-grid" style="margin-bottom: 2.75rem;">
+        <article class="step-card">
+            <div class="step-head">
+                <span class="step-number">01</span>
+                <span class="step-tag">STUDY</span>
+            </div>
+            <h3>Explore the Learning Hub</h3>
+            <p>Read through 8 structured beginner lessons featuring clear objectives, fictional examples, and actionable tips.</p>
+        </article>
+
+        <article class="step-card">
+            <div class="step-head">
+                <span class="step-number">02</span>
+                <span class="step-tag">PRACTICE</span>
+            </div>
+            <h3>Play Safe Challenges &amp; Quizzes</h3>
+            <p>Test your instincts in the Phishing Detective Challenge and reinforce concepts in the Cyber Quiz Arena.</p>
+        </article>
+
+        <article class="step-card">
+            <div class="step-head">
+                <span class="step-number">03</span>
+                <span class="step-tag">IMPROVE</span>
+            </div>
+            <h3>Review Your Learning Report</h3>
+            <p>Inspect topic-wise performance, spot areas to revise, and follow personalized lesson recommendations.</p>
+        </article>
+    </div>
+
+    <!-- Main Platform Features -->
+    <div class="section-header" style="margin-bottom: 1.75rem;">
+        <span class="section-kicker">MAIN PLATFORM FEATURES</span>
+        <h2 class="section-title">Explore Every CyberLearn Module</h2>
+    </div>
+
+    <div class="quick-modules-grid" style="margin-bottom: 2.5rem;">
+        <a href="{{ url_for('lessons') }}" class="module-card module-blue">
+            <span class="track-badge">8 LESSONS</span>
+            <h3>Learning Hub</h3>
+            <p>Guided lessons covering cybersecurity basics, phishing, passwords, 2FA, privacy, and fraud prevention.</p>
+            <span class="module-cta">Browse Lessons &rarr;</span>
+        </a>
+
+        <a href="{{ url_for('phishing_challenge') }}" class="module-card module-violet">
+            <span class="track-badge">SIMULATION</span>
+            <h3>Phishing Detective</h3>
+            <p>Analyze fictional emails and SMS alerts, highlight warning signs, and get instant explanations.</p>
+            <span class="module-cta">Try Challenge &rarr;</span>
+        </a>
+
+        <a href="{{ url_for('quiz_arena') }}" class="module-card module-blue">
+            <span class="track-badge">INTERACTIVE</span>
+            <h3>Cyber Quiz Arena</h3>
+            <p>Step-by-step multiple-choice quizzes with immediate grading, percentage score, and explanations.</p>
+            <span class="module-cta">Take a Quiz &rarr;</span>
+        </a>
+
+        <a href="{{ url_for('learning_report') }}" class="module-card module-violet">
+            <span class="track-badge">ANALYTICS</span>
+            <h3>Smart Learning Report</h3>
+            <p>Visual progress charts, strong topics, topics to improve, and educational learning score.</p>
+            <span class="module-cta">View Report &rarr;</span>
+        </a>
+    </div>
+
+    <div class="portal-cta-banner">
+        <div>
+            <span class="section-kicker">GET STARTED</span>
+            <h3 class="portal-cta-title">Ready to Begin Your CyberLearn Training?</h3>
+            <p class="portal-cta-desc">Jump straight into the Student Dashboard or explore the Cyber Safety Learning Hub.</p>
+        </div>
+        <div class="portal-cta-actions">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Open Dashboard &rarr;</a>
+            <a href="{{ url_for('lessons') }}" class="btn btn-secondary">Browse Lessons</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

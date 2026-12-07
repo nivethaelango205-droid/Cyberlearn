@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container dashboard-section">
+    <!-- Personalized Welcome Banner -->
+    <div class="dashboard-banner">
+        <div>
+            <span class="section-kicker">STUDENT COMMAND CENTER</span>
+            <h1 class="dashboard-title">
+                Welcome back, <span class="gradient-text">{{ student.full_name }}</span>
+            </h1>
+            <p class="dashboard-subtitle">
+                Learn Smart. Stay Safe. Be Cyber Aware. Track your lessons, quizzes, and phishing labs below.
+            </p>
+        </div>
+
+        <div class="dashboard-banner-actions">
+            <a href="{{ url_for('profile') }}" class="btn btn-secondary">
+                Student Profile
+            </a>
+            <form method="POST" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-secondary">
+                    Logout
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Profile Summary Card -->
+    <div class="profile-summary-card">
+        <div class="profile-avatar" aria-hidden="true">{{ student.full_name[:2] | upper }}</div>
+        <div class="profile-summary-info">
+            <div class="profile-summary-top">
+                <h2>{{ student.full_name }}</h2>
+            </div>
+            <p class="mono profile-email">{{ student.email }}</p>
+            <div class="dashboard-profile-pills">
+                <span class="meta-pill">{{ student.college_name }}</span>
+                <span class="meta-pill">{{ student.department }} &bull; {{ student.year_of_study }}</span>
+            </div>
+        </div>
+        <a href="{{ url_for('profile') }}" class="btn btn-secondary btn-sm">Edit Profile &rarr;</a>
+    </div>
+
+    <!-- Real Database-Backed KPI Cards -->
+    <div class="dashboard-stats-4">
+        <div class="stat-card">
+            <span class="stat-label">Lessons Completed</span>
+            <span class="stat-value mono text-blue">
+                {{ metrics.lessons_completed }} / {{ metrics.total_lessons }}
+            </span>
+            <span class="stat-note">{{ metrics.lesson_completion_pct }}% curriculum complete</span>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Quiz Attempts</span>
+            <span class="stat-value mono">{{ metrics.total_quiz_attempts }}</span>
+            <span class="stat-note">Topic-wise quizzes submitted</span>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Average Quiz Score</span>
+            <span class="stat-value mono text-safe">
+                {% if metrics.avg_quiz_score is not none %}
+                    {{ metrics.avg_quiz_score }}%
+                {% else %}
+                    &mdash;
+                {% endif %}
+            </span>
+            <span class="stat-note">
+                {% if metrics.avg_quiz_score is not none %}Across all attempts{% else %}Take a quiz to score{% endif %}
+            </span>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Learning Score</span>
+            <span class="stat-value mono text-violet">{{ metrics.learning_score }} / 100</span>
+            <span class="stat-note">{{ metrics.learning_tier }} (educational index)</span>
+        </div>
+    </div>
+
+    <!-- Overall CyberLearn Progress Bar -->
+    <div class="progress-panel">
+        <div class="progress-panel-head">
+            <div>
+                <h2 class="progress-panel-title">CyberLearn Curriculum Progress</h2>
+                <p class="progress-panel-sub">
+                    Complete all {{ metrics.total_lessons }} Cyber Safety lessons and test your knowledge in the Quiz Arena.
+                </p>
+            </div>
+            <span class="mono progress-pct-badge">{{ metrics.lesson_completion_pct }}%</span>
+        </div>
+        <div class="progress-track progress-track-lg">
+            <div class="progress-fill-dynamic" style="width: {{ metrics.lesson_completion_pct }}%;"></div>
+        </div>
+    </div>
+
+    <!-- Quick Access to Core Learning Modules -->
+    <div class="dashboard-block">
+        <div class="block-header">
+            <h2 class="section-title">Quick Access Modules</h2>
+            <p class="section-subtitle">Jump straight into interactive training and assessments.</p>
+        </div>
+
+        <div class="quick-modules-grid">
+            <a href="{{ url_for('lessons') }}" class="module-card module-blue">
+                <span class="track-badge">HUB</span>
+                <h3>Cyber Safety Learning Hub</h3>
+                <p>Explore 8 beginner-friendly lessons on phishing, passwords, 2FA, and data protection.</p>
+                <span class="module-cta">Open Lessons &rarr;</span>
+            </a>
+
+            <a href="{{ url_for('phishing_challenge') }}" class="module-card module-violet">
+                <span class="track-badge">CHALLENGE</span>
+                <h3>Phishing Detective</h3>
+                <p>Analyze safe fictional emails and SMS alerts to sharpen your threat-spotting instincts.</p>
+                <span class="module-cta">Launch Challenge &rarr;</span>
+            </a>
+
+            <a href="{{ url_for('quiz_arena') }}" class="module-card module-blue">
+                <span class="track-badge">ARENA</span>
+                <h3>Cyber Quiz Arena</h3>
+                <p>Test your knowledge topic-by-topic with instant explanations and saved scores.</p>
+                <span class="module-cta">Enter Quiz Arena &rarr;</span>
+            </a>
+
+            <a href="{{ url_for('learning_report') }}" class="module-card module-violet">
+                <span class="track-badge">REPORT</span>
+                <h3>Smart Learning Report</h3>
+                <p>Review strong topics, revision priorities, and your Cyber Risk Learning Score.</p>
+                <span class="module-cta">View Report &rarr;</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recommended Lessons & Recent Activity -->
+    <div class="dashboard-two-col">
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3>Recommended Next Lessons</h3>
+                <a href="{{ url_for('lessons') }}" class="panel-link">All Lessons &rarr;</a>
+            </div>
+            {% if metrics.recommended_lessons %}
+                <ul class="recommended-list">
+                    {% for lesson in metrics.recommended_lessons %}
+                    <li class="recommended-item">
+                        <div>
+                            <span class="topic-chip">{{ lesson.topic }}</span>
+                            <h4>{{ lesson.title }}</h4>
+                            <p>{{ lesson.description }}</p>
+                        </div>
+                        <a href="{{ url_for('lesson_detail', lesson_id=lesson.id) }}" class="btn btn-secondary btn-sm">
+                            Explore
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">
+                    {% if metrics.total_lessons == 0 %}
+                        No lessons found in the database yet. Ask your administrator to run <code>python seed_db.py</code>.
+                    {% else %}
+                        All lessons completed! Visit the <a href="{{ url_for('lessons') }}" class="auth-link">Learning Hub</a> to review anytime.
+                    {% endif %}
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-head">
+                <h3>Recent Activities</h3>
+                <a href="{{ url_for('learning_report') }}" class="panel-link">Full Report &rarr;</a>
+            </div>
+            {% if metrics.recent_activity %}
+                <ul class="activity-list">
+                    {% for item in metrics.recent_activity %}
+                    <li class="activity-item">
+                        <div>
+                            <span class="activity-kind">{{ item.kind }}</span>
+                            <p class="activity-detail">{{ item.detail }}</p>
+                        </div>
+                        <div class="activity-right">
+                            <span class="activity-badge badge-{{ item.accent }}">{{ item.badge }}</span>
+                            <span class="activity-time mono">{{ item.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">
+                    No activity recorded yet. Complete your first lesson, quiz, or phishing challenge to see your history here!
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

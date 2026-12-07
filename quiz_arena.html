@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Cyber Quiz Arena | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="page-header-row">
+        <div>
+            <span class="section-kicker">CYBER QUIZ ARENA</span>
+            <h1 class="page-title">Topic-Wise Security Quizzes</h1>
+            <p class="section-subtitle">
+                Test your understanding across all 8 cybersecurity topics. Scores and history are saved in PostgreSQL.
+            </p>
+        </div>
+
+        <a href="{{ url_for('learning_report') }}" class="btn btn-secondary">
+            View Smart Report &rarr;
+        </a>
+    </div>
+
+    <!-- Quiz Instructions Card -->
+    <div class="panel-card" style="margin-bottom: 1.75rem;">
+        <span class="section-kicker">QUIZ INSTRUCTIONS</span>
+        <h2 class="lesson-subhead">How the Cyber Quiz Arena Works</h2>
+        <ul class="lesson-bullet-list list-blue">
+            <li>Select any topic below to start a multiple-choice quiz (4 options per question).</li>
+            <li>Move between questions using <strong>Previous Question</strong> and <strong>Next Question</strong> before submitting.</li>
+            <li>Answers are graded securely on the server—submit to view your score, percentage, and explanations.</li>
+        </ul>
+    </div>
+
+    {% if quiz_cards %}
+    <div class="lessons-grid">
+        {% for item in quiz_cards %}
+        <article class="lesson-card">
+            <div class="lesson-card-top">
+                <span class="topic-chip">{{ item.lesson.topic }}</span>
+                <span class="status-pill status-pending">{{ item.question_count }} Questions</span>
+            </div>
+
+            <h2 class="lesson-card-title">{{ item.lesson.title }}</h2>
+            <p class="lesson-card-desc">{{ item.lesson.description }}</p>
+
+            <div class="quiz-meta-row mono">
+                <span>Attempts: {{ item.attempt_count }}</span>
+                <span>
+                    Best:
+                    {% if item.best_pct is not none %}
+                        <strong class="text-safe">{{ item.best_pct }}%</strong>
+                    {% else %}
+                        &mdash;
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="lesson-card-actions">
+                <a href="{{ url_for('take_quiz', lesson_id=item.lesson.id) }}" class="btn btn-primary btn-sm">
+                    {% if item.attempt_count > 0 %}Retake Quiz{% else %}Start Quiz{% endif %} &rarr;
+                </a>
+                <a href="{{ url_for('lesson_detail', lesson_id=item.lesson.id) }}" class="btn btn-secondary btn-sm">
+                    Read Lesson
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel-card">
+        <p class="empty-state">
+            No quiz questions found yet. Run <code>python init_db.py</code> and <code>python seed_db.py</code>.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Quiz History Table -->
+    <div class="history-section">
+        <h2 class="section-title">Recent Quiz History</h2>
+        {% if recent_attempts %}
+        <div class="table-wrap">
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Date (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt in recent_attempts %}
+                    <tr>
+                        <td>
+                            {% if attempt.lesson_id %}
+                            <a href="{{ url_for('take_quiz', lesson_id=attempt.lesson_id) }}" class="auth-link">
+                                {{ attempt.topic }}
+                            </a>
+                            {% else %}
+                                {{ attempt.topic }}
+                            {% endif %}
+                        </td>
+                        <td class="mono">{{ attempt.score }} / {{ attempt.total_questions }}</td>
+                        <td class="mono {% if attempt.percentage >= 75 %}text-safe{% else %}text-blue{% endif %}">
+                            {{ attempt.percentage }}%
+                        </td>
+                        <td class="mono">{{ attempt.attempted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="panel-card">
+            <p class="empty-state">You have not submitted any quizzes yet. Choose a topic above to begin!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

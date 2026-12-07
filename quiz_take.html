@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} Quiz | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container quiz-wrap">
+    <div class="breadcrumb-row">
+        <a href="{{ url_for('quiz_arena') }}" class="auth-link">&larr; Back to Cyber Quiz Arena</a>
+        <span class="topic-chip">{{ lesson.topic }}</span>
+    </div>
+
+    <div class="lesson-hero-card">
+        <span class="section-kicker">MULTIPLE-CHOICE ASSESSMENT</span>
+        <h1 class="page-title">{{ lesson.title }} Quiz</h1>
+        <p class="lesson-lead">
+            {{ questions | length }} questions &bull; Choose one best answer per question, navigate with Previous/Next, and submit for server grading.
+        </p>
+    </div>
+
+    {% if results %}
+    <!-- Server-Graded Immediate Quiz Feedback -->
+    <div class="results-summary-card">
+        <div>
+            <h2>Final Score: <span class="gradient-text">{{ score }} / {{ questions | length }}</span></h2>
+            <p>Accuracy: <strong class="mono">{{ percentage }}%</strong></p>
+        </div>
+        <div class="results-actions">
+            <a href="{{ url_for('take_quiz', lesson_id=lesson.id) }}" class="btn btn-primary btn-sm">Restart Quiz</a>
+            <a href="{{ url_for('quiz_arena') }}" class="btn btn-secondary btn-sm">All Quizzes</a>
+            <a href="{{ url_for('learning_report') }}" class="btn btn-secondary btn-sm">Smart Report &rarr;</a>
+        </div>
+    </div>
+
+    <div class="quiz-list">
+        {% for item in results %}
+        <article class="quiz-question-card {% if item.is_correct %}result-correct{% else %}result-wrong{% endif %}">
+            <div class="challenge-meta-row">
+                <span class="topic-chip">Question {{ loop.index }}</span>
+                <span class="status-pill {% if item.is_correct %}status-done{% else %}status-wrong{% endif %}">
+                    {% if item.is_correct %}Correct{% else %}Incorrect{% endif %}
+                </span>
+            </div>
+
+            <h3 class="quiz-q-title">{{ item.question.question }}</h3>
+
+            <div class="quiz-feedback-details">
+                <p><strong>Your Answer:</strong> {{ item.chosen_letter }}. {{ item.chosen_text }}</p>
+                <p><strong>Correct Answer:</strong> {{ item.correct_letter }}. {{ item.correct_text }}</p>
+                <p class="verdict-explanation">{{ item.question.explanation }}</p>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Server-Submitted Quiz Form with Progressive Question Stepper -->
+    <form
+        method="POST"
+        action="{{ url_for('take_quiz', lesson_id=lesson.id) }}"
+        class="quiz-form panel-card"
+        id="quizStepperForm"
+        style="padding: 1.75rem;"
+    >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="quiz-top-bar" id="quizStepperHeader" hidden>
+            <span class="topic-chip" id="quizStepCounter">Question 1 of {{ questions | length }}</span>
+            <span class="mono text-blue" id="quizAnsweredCounter">0 / {{ questions | length }} answered</span>
+        </div>
+
+        <div class="progress-track" id="quizStepperProgress" hidden style="margin: 0.9rem 0 1.4rem;">
+            <div class="progress-fill-dynamic" id="quizProgressFill" style="width: 0%;"></div>
+        </div>
+
+        <div class="quiz-list">
+            {% for question in questions %}
+            {% set outer_index = loop.index %}
+            <article class="quiz-question-card quiz-step-card" data-step-index="{{ loop.index0 }}">
+                <span class="topic-chip">Question {{ outer_index }} of {{ questions | length }}</span>
+                <h3 class="quiz-q-title">{{ question.question }}</h3>
+
+                <div class="quiz-options" role="radiogroup" aria-label="Options for question {{ outer_index }}">
+                    {% for letter, text in question.get_options() %}
+                    <label class="quiz-option-label">
+                        <input
+                            type="radio"
+                            name="q_{{ question.id }}"
+                            value="{{ letter }}"
+                            {% if selected_answers.get(question.id) == letter %}checked{% endif %}
+                            required
+                        >
+                        <span class="option-letter mono">{{ letter }}</span>
+                        <span>{{ text }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <p class="field-error" id="quizValidationError" role="alert" hidden style="margin-top: 0.9rem;"></p>
+
+        <div class="quiz-nav-bar">
+            <button type="button" class="btn btn-secondary" id="quizPrevBtn" hidden disabled>
+                &larr; Previous Question
+            </button>
+            <div class="quiz-nav-right">
+                <button type="button" class="btn btn-secondary" id="quizNextBtn" hidden>
+                    Next Question &rarr;
+                </button>
+                <button type="submit" class="btn btn-primary" id="quizSubmitBtn">
+                    Submit Quiz
+                </button>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

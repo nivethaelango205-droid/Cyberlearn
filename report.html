@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Learning Report | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="page-header-row">
+        <div>
+            <span class="section-kicker">SMART LEARNING ANALYTICS</span>
+            <h1 class="page-title">Learning Report for <span class="gradient-text">{{ student.full_name }}</span></h1>
+            <p class="section-subtitle">
+                Overview of completed lessons, quiz performance, topic charts, strong areas, and topics needing revision.
+            </p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Cyber Risk Learning Score + Mandatory Educational Disclaimer -->
+    <div class="report-score-panel">
+        <div class="score-dial-box">
+            <span class="section-kicker">CYBER RISK LEARNING SCORE</span>
+            <div class="score-big mono">
+                {{ metrics.learning_score }}<span class="score-denom">/100</span>
+            </div>
+            <span class="status-pill status-done">{{ metrics.learning_tier }}</span>
+        </div>
+
+        <div class="score-breakdown-box">
+            <h3>Overall Learning Progress Breakdown</h3>
+            <p class="score-formula">
+                Calculated from your CyberLearn PostgreSQL activity:
+                <strong>40%</strong> Lesson Completion ({{ metrics.lesson_completion_pct }}%),
+                <strong>40%</strong> Average Quiz Score ({% if metrics.avg_quiz_score is not none %}{{ metrics.avg_quiz_score }}%{% else %}0%{% endif %}), and
+                <strong>20%</strong> Best Phishing Challenge Accuracy ({{ metrics.best_challenge_pct }}%).
+            </p>
+            <div class="disclaimer-box" role="note">
+                <strong>Educational Notice:</strong> This Cyber Risk Learning Score is an educational progress indicator
+                inside CyberLearn only. It is <strong>not</strong> a real-world cybersecurity risk assessment or security guarantee.
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="dashboard-stats-4">
+        <div class="stat-card">
+            <span class="stat-label">Lessons Completed</span>
+            <span class="stat-value mono text-blue">{{ metrics.lessons_completed }} / {{ metrics.total_lessons }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Total Quiz Attempts</span>
+            <span class="stat-value mono">{{ metrics.total_quiz_attempts }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Average Quiz Score</span>
+            <span class="stat-value mono text-safe">
+                {% if metrics.avg_quiz_score is not none %}{{ metrics.avg_quiz_score }}%{% else %}&mdash;{% endif %}
+            </span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Best Phishing Score</span>
+            <span class="stat-value mono text-violet">
+                {% if metrics.challenge_attempts %}{{ metrics.best_challenge_pct }}%{% else %}&mdash;{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Topic-Wise Performance Bar Chart -->
+    <div class="panel-card" style="margin-bottom: 1.75rem;">
+        <div class="panel-head">
+            <h3>Topic-Wise Performance Chart</h3>
+            <span class="mono text-blue" style="font-size: 0.82rem;">Quiz Accuracy (%)</span>
+        </div>
+
+        {% if metrics.topic_stats %}
+        <div class="bar-chart-list">
+            {% for row in metrics.topic_stats %}
+            {% set bar_pct = row.avg_score if row.avg_score is not none else 0 %}
+            <div class="bar-chart-row">
+                <div class="bar-chart-labels">
+                    <span>{{ row.lesson.topic }}</span>
+                    <span class="mono">
+                        {% if row.avg_score is not none %}{{ row.avg_score }}%{% else %}Not Attempted{% endif %}
+                    </span>
+                </div>
+                <div class="progress-track">
+                    <div
+                        class="progress-fill-dynamic {% if row.avg_score is not none and row.avg_score < 75 %}bar-warn{% endif %}"
+                        style="width: {{ bar_pct }}%;"
+                    ></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">No topics seeded yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Strong Topics vs Topics Needing Revision -->
+    <div class="dashboard-two-col">
+        <div class="panel-card">
+            <h3>Strong Learning Topics (&ge; 75% Quiz Avg)</h3>
+            {% if metrics.strong_topics %}
+                <ul class="topic-pill-list">
+                    {% for topic in metrics.strong_topics %}
+                    <li class="status-pill status-done">{{ topic }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">Score 75% or higher on topic quizzes to unlock strong-topic badges.</p>
+            {% endif %}
+        </div>
+
+        <div class="panel-card">
+            <h3>Topics Needing Revision (&lt; 75% or Pending)</h3>
+            {% if metrics.revision_topics or metrics.not_started_topics %}
+                <ul class="topic-pill-list">
+                    {% for topic in metrics.revision_topics %}
+                    <li class="status-pill status-wrong">{{ topic }} (Revise)</li>
+                    {% endfor %}
+                    {% for topic in metrics.not_started_topics %}
+                    <li class="status-pill status-pending">{{ topic }} (Pending)</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state text-safe">Great work! Every topic is currently strong.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Topic-Wise Performance Table -->
+    <div class="history-section">
+        <h2 class="section-title">Topic-Wise Performance Table</h2>
+        {% if metrics.topic_stats %}
+        <div class="table-wrap">
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Lesson</th>
+                        <th>Lesson Status</th>
+                        <th>Quiz Attempts</th>
+                        <th>Avg Quiz Score</th>
+                        <th>Performance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in metrics.topic_stats %}
+                    <tr>
+                        <td>{{ row.lesson.topic }}</td>
+                        <td>
+                            <a href="{{ url_for('lesson_detail', lesson_id=row.lesson.id) }}" class="auth-link">
+                                {{ row.lesson.title }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if row.is_completed %}
+                                <span class="status-pill status-done">Completed</span>
+                            {% else %}
+                                <span class="status-pill status-pending">Incomplete</span>
+                            {% endif %}
+                        </td>
+                        <td class="mono">{{ row.attempt_count }}</td>
+                        <td class="mono">
+                            {% if row.avg_score is not none %}{{ row.avg_score }}%{% else %}&mdash;{% endif %}
+                        </td>
+                        <td>
+                            {% if row.status == 'Strong' %}
+                                <span class="text-safe">Strong</span>
+                            {% elif row.status == 'Needs Revision' %}
+                                <span class="text-danger">Needs Revision</span>
+                            {% else %}
+                                <span class="text-muted">{{ row.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recommended Lessons -->
+    <div class="history-section">
+        <h2 class="section-title">Recommended Lessons</h2>
+        {% if metrics.recommended_lessons %}
+        <div class="lessons-grid">
+            {% for lesson in metrics.recommended_lessons %}
+            <article class="lesson-card">
+                <div class="lesson-card-top">
+                    <span class="topic-chip">{{ lesson.topic }}</span>
+                    <span class="status-pill status-pending">{{ lesson.difficulty }}</span>
+                </div>
+                <h3 class="lesson-card-title">{{ lesson.title }}</h3>
+                <p class="lesson-card-desc">{{ lesson.description }}</p>
+                <div class="lesson-card-actions">
+                    <a href="{{ url_for('lesson_detail', lesson_id=lesson.id) }}" class="btn btn-primary btn-sm">
+                        Explore Lesson &rarr;
+                    </a>
+                    <a href="{{ url_for('take_quiz', lesson_id=lesson.id) }}" class="btn btn-secondary btn-sm">
+                        Take Quiz
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="panel-card">
+            <p class="empty-state text-safe">You have completed all available lessons!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Quiz History -->
+    <div class="history-section">
+        <h2 class="section-title">Recent Quiz History</h2>
+        {% if metrics.quiz_attempts %}
+        <div class="table-wrap">
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Attempted At (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for qa in metrics.quiz_attempts %}
+                    <tr>
+                        <td>{{ qa.topic }}</td>
+                        <td class="mono">{{ qa.score }} / {{ qa.total_questions }}</td>
+                        <td class="mono text-blue">{{ qa.percentage }}%</td>
+                        <td class="mono">{{ qa.attempted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="panel-card">
+            <p class="empty-state">No quiz attempts recorded yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
