@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Phishing Detective Challenge | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="safety-notice-banner">
+        <strong>Safe Educational Lab:</strong> All organizations, addresses, and <code>.example</code> links below are 100% fictional.
+        Never enter real passwords or click unknown links outside CyberLearn.
+    </div>
+
+    <div class="page-header-row">
+        <div>
+            <span class="section-kicker">INTERACTIVE SECURITY SIMULATION</span>
+            <h1 class="page-title">Phishing Detective Challenge</h1>
+            <p class="section-subtitle">
+                Inspect each fictional message, check suspicious warning signs, and classify it as
+                <strong>Suspicious</strong> or <strong>Legitimate</strong>.
+            </p>
+        </div>
+
+        {% if score is not none %}
+        <div class="hub-progress-badge">
+            <span class="stat-label">Latest Score</span>
+            <span class="mono text-safe">{{ score }} / {{ cases | length }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if results %}
+    <!-- Server-Graded Results View -->
+    <div class="results-summary-card">
+        <div>
+            <h2>Challenge Results: <span class="gradient-text">{{ score }} / {{ cases | length }}</span></h2>
+            <p>Review the warning signs and explanations for each fictional sample message below.</p>
+        </div>
+        <div class="results-actions">
+            <a href="{{ url_for('phishing_challenge') }}" class="btn btn-primary btn-sm">Try Again</a>
+            <a href="{{ url_for('learning_report') }}" class="btn btn-secondary btn-sm">View Learning Report &rarr;</a>
+        </div>
+    </div>
+
+    <div class="challenge-list">
+        {% for item in results %}
+        <article class="challenge-card {% if item.is_correct %}result-correct{% else %}result-wrong{% endif %}">
+            <div class="challenge-meta-row">
+                <span class="topic-chip">{{ item.case.channel }} &bull; Case #{{ item.case.id }}</span>
+                <span class="status-pill {% if item.is_correct %}status-done{% else %}status-wrong{% endif %}">
+                    {% if item.is_correct %}Correct (+1 pt){% else %}Incorrect{% endif %}
+                </span>
+            </div>
+
+            <h3 class="challenge-subject">{{ item.case.subject }}</h3>
+            <p class="challenge-sender mono">
+                From: {{ item.case.sender_name }} &lt;{{ item.case.sender_address }}&gt;
+            </p>
+            <p class="challenge-body">{{ item.case.body }}</p>
+            <p class="challenge-link mono">Link / Action Preview: {{ item.case.link_preview }}</p>
+
+            <div class="challenge-verdict-box">
+                <p>
+                    <strong>Your Answer:</strong> {{ item.user_choice | capitalize }} &bull;
+                    <strong>Actual Classification:</strong> {{ item.expected_choice | capitalize }}
+                </p>
+                <p class="verdict-explanation">{{ item.case.explanation }}</p>
+                <ul class="clue-list">
+                    {% for sign in item.case.warning_signs %}
+                    <li>{{ sign }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Server-Submitted Challenge Form -->
+    <form method="POST" action="{{ url_for('phishing_challenge') }}" class="challenge-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="challenge-list">
+            {% for case in cases %}
+            <article class="challenge-card">
+                <div class="challenge-meta-row">
+                    <span class="topic-chip">{{ case.channel }} &bull; Case #{{ case.id }}</span>
+                    <span class="terminal-tag">FICTIONAL SAMPLE</span>
+                </div>
+
+                <h3 class="challenge-subject">{{ case.subject }}</h3>
+                <p class="challenge-sender mono">
+                    From: {{ case.sender_name }} &lt;{{ case.sender_address }}&gt;
+                </p>
+                <p class="challenge-body">{{ case.body }}</p>
+                <p class="challenge-link mono">Link / Action Preview: {{ case.link_preview }}</p>
+
+                <div class="clue-check-box" style="margin-bottom: 1rem;">
+                    <p class="clue-check-title">Spot suspicious signs (self-check before deciding):</p>
+                    <div class="clue-check-grid">
+                        <label class="checkbox-label"><input type="checkbox"> Lookalike or odd sender domain</label>
+                        <label class="checkbox-label"><input type="checkbox"> Urgent threat or deadline</label>
+                        <label class="checkbox-label"><input type="checkbox"> Requests password, PIN, or payment</label>
+                        <label class="checkbox-label"><input type="checkbox"> Suspicious external link</label>
+                    </div>
+                </div>
+
+                <div class="choice-pills" role="radiogroup" aria-label="Classification for Case {{ case.id }}">
+                    <label class="choice-pill choice-danger">
+                        <input
+                            type="radio"
+                            name="case_{{ case.id }}"
+                            value="suspicious"
+                            {% if submitted_answers.get(case.id) == 'suspicious' %}checked{% endif %}
+                            required
+                        >
+                        <span>Suspicious (Phishing)</span>
+                    </label>
+                    <label class="choice-pill choice-safe">
+                        <input
+                            type="radio"
+                            name="case_{{ case.id }}"
+                            value="legitimate"
+                            {% if submitted_answers.get(case.id) == 'legitimate' %}checked{% endif %}
+                            required
+                        >
+                        <span>Legitimate</span>
+                    </label>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="submit-bar">
+            <button type="submit" class="btn btn-primary">
+                Submit Phishing Detective Answers
+            </button>
+        </div>
+    </form>
+    {% endif %}
+
+    <!-- Past Challenge Scores from PostgreSQL -->
+    <div class="history-section">
+        <h2 class="section-title">Your Phishing Challenge History</h2>
+        {% if past_attempts %}
+        <div class="table-wrap">
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>Challenge</th>
+                        <th>Score</th>
+                        <th>Accuracy</th>
+                        <th>Attempted At (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt in past_attempts %}
+                    <tr>
+                        <td>{{ attempt.challenge_type }}</td>
+                        <td class="mono">{{ attempt.score }} / {{ attempt.total_questions }}</td>
+                        <td class="mono text-blue">{{ attempt.percentage }}%</td>
+                        <td class="mono">{{ attempt.attempted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="panel-card">
+            <p class="empty-state">No challenge attempts saved yet. Submit your first run above!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

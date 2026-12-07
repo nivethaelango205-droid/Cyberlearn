@@ -1,0 +1,23 @@
+# Never commit environment files containing real secrets or database passwords!
+.env
+.env.local
+.env.*.local
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache & compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Vercel local deployment folder
+.vercel/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
