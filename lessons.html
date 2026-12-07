@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Cybersecurity Learning Hub | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="page-header-row">
+        <div>
+            <span class="section-kicker">CYBER SAFETY LEARNING HUB</span>
+            <h1 class="page-title">Interactive Cybersecurity Lessons</h1>
+            <p class="section-subtitle">
+                Build practical awareness step by step across 8 essential topics designed for college students and beginners.
+            </p>
+        </div>
+
+        <div class="hub-progress-badge">
+            <span class="stat-label">Hub Progress</span>
+            <span class="mono text-blue">{{ completed_count }} / {{ total_count }} Completed</span>
+        </div>
+    </div>
+
+    <!-- Search & Topic Filter Bar -->
+    <div class="hub-controls-bar">
+        <div class="hub-search-wrap">
+            <label for="lessonSearchInput" class="sr-only">Search lessons</label>
+            <input
+                type="search"
+                id="lessonSearchInput"
+                class="form-input"
+                placeholder="Search lessons by title or topic..."
+            >
+        </div>
+
+        {% if topics %}
+        <div class="filter-pills" role="navigation" aria-label="Filter lessons by topic">
+            <a href="{{ url_for('lessons') }}" class="filter-pill {% if not selected_topic %}active{% endif %}">
+                All Topics
+            </a>
+            {% for topic in topics %}
+            <a
+                href="{{ url_for('lessons', topic=topic) }}"
+                class="filter-pill {% if selected_topic == topic %}active{% endif %}"
+            >
+                {{ topic }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Lessons Grid -->
+    {% if lessons %}
+    <div class="lessons-grid" id="lessonsGrid">
+        {% for lesson in lessons %}
+        {% set done = lesson.id in completed_ids %}
+        <article
+            class="lesson-card {% if done %}lesson-card-done{% endif %}"
+            data-lesson-title="{{ lesson.title | lower }}"
+            data-lesson-topic="{{ lesson.topic | lower }}"
+        >
+            <div class="lesson-card-top">
+                <div class="lesson-icon-title-meta">
+                    <span class="track-icon" aria-hidden="true">
+                        {% if "Phishing" in lesson.title %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        {% elif "Password" in lesson.title %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        {% elif "Two-Factor" in lesson.title %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+                        {% elif "Browsing" in lesson.title %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        {% elif "Social" in lesson.title %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                        {% elif "Fraud" in lesson.title %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                        {% elif "Data" in lesson.title %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                        {% else %}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        {% endif %}
+                    </span>
+                    <span class="topic-chip">{{ lesson.topic }}</span>
+                </div>
+
+                <div class="lesson-meta-pills">
+                    <span class="status-pill status-pending">{{ lesson.difficulty }}</span>
+                    {% if done %}
+                        <span class="status-pill status-done">Completed</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h2 class="lesson-card-title">{{ lesson.title }}</h2>
+            <p class="lesson-card-desc">{{ lesson.description }}</p>
+
+            <div class="lesson-duration-row mono">
+                <span>Estimated time: {{ lesson.estimated_minutes }} min</span>
+            </div>
+
+            <div class="lesson-card-actions">
+                <a href="{{ url_for('lesson_detail', lesson_id=lesson.id) }}" class="btn btn-primary btn-sm">
+                    Explore Lesson &rarr;
+                </a>
+                {% if lesson.questions %}
+                <a href="{{ url_for('take_quiz', lesson_id=lesson.id) }}" class="btn btn-secondary btn-sm">
+                    Quiz ({{ lesson.questions | length }})
+                </a>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="panel-card" id="lessonSearchEmpty" hidden style="margin-top: 1.25rem;">
+        <p class="empty-state">No lessons matched your search filter. Try clearing the search box.</p>
+    </div>
+    {% else %}
+    <div class="panel-card">
+        <p class="empty-state">
+            No lessons found in PostgreSQL yet. Run <code>python init_db.py</code> and <code>python seed_db.py</code>.
+        </p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container lesson-detail-wrap">
+    <div class="breadcrumb-row">
+        <a href="{{ url_for('lessons') }}" class="auth-link">&larr; Back to Learning Hub</a>
+        <div class="lesson-badges">
+            <span class="topic-chip">{{ lesson.topic }}</span>
+            <span class="status-pill status-pending">{{ lesson.difficulty }}</span>
+            <span class="status-pill status-pending">{{ lesson.estimated_minutes }} min</span>
+            {% if is_completed %}
+                <span class="status-pill status-done">Completed</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="lesson-hero-card">
+        <h1 class="page-title">{{ lesson.title }}</h1>
+        <p class="lesson-lead">{{ lesson.description }}</p>
+    </div>
+
+    <div class="lesson-sections-grid">
+        <!-- Introduction -->
+        <article class="panel-card">
+            <span class="section-kicker">01 &bull; INTRODUCTION</span>
+            <h2 class="lesson-subhead">Why This Topic Matters</h2>
+            <p class="lesson-prose">{{ sections.introduction }}</p>
+        </article>
+
+        <!-- Learning Objectives -->
+        <article class="panel-card">
+            <span class="section-kicker">02 &bull; LEARNING OBJECTIVES</span>
+            <h2 class="lesson-subhead">What You Will Learn</h2>
+            {% if sections.objectives %}
+            <ul class="lesson-bullet-list list-blue">
+                {% for obj in sections.objectives %}
+                <li>{{ obj }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="lesson-prose">Understand the core concepts, warning signs, and practical safety habits for this topic.</p>
+            {% endif %}
+        </article>
+
+        <!-- Main Explanation -->
+        <article class="panel-card panel-card-wide">
+            <span class="section-kicker">03 &bull; MAIN EXPLANATION</span>
+            <h2 class="lesson-subhead">Core Concepts Explained Simply</h2>
+            <p class="lesson-prose">{{ sections.explanation }}</p>
+        </article>
+
+        <!-- Educational Examples -->
+        {% if sections.examples %}
+        <article class="panel-card panel-card-wide">
+            <span class="section-kicker">04 &bull; EDUCATIONAL EXAMPLES</span>
+            <h2 class="lesson-subhead">Fictional Scenarios in Action</h2>
+            <ul class="lesson-bullet-list">
+                {% for ex in sections.examples %}
+                <li>{{ ex }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+        {% endif %}
+
+        <!-- Safety Tips -->
+        {% if sections.safety_tips %}
+        <article class="panel-card">
+            <span class="section-kicker">05 &bull; SAFETY TIPS</span>
+            <h2 class="lesson-subhead">Actionable Defense Habits</h2>
+            <ul class="lesson-bullet-list list-safe">
+                {% for tip in sections.safety_tips %}
+                <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+        {% endif %}
+
+        <!-- Key Takeaways -->
+        {% if sections.key_points %}
+        <article class="panel-card">
+            <span class="section-kicker">06 &bull; KEY TAKEAWAYS</span>
+            <h2 class="lesson-subhead">Remember These Points</h2>
+            <ul class="lesson-bullet-list list-blue">
+                {% for kp in sections.key_points %}
+                <li>{{ kp }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+        {% endif %}
+    </div>
+
+    <!-- Completion & Quiz Action Bar -->
+    <div class="lesson-action-bar">
+        <div>
+            {% if is_completed %}
+                <p class="completion-status-text text-safe">
+                    Lesson completed{% if progress and progress.completed_at %} on {{ progress.completed_at.strftime('%Y-%m-%d') }}{% endif %}.
+                </p>
+            {% else %}
+                <p class="completion-status-text">
+                    Finished reading? Save your completion progress to PostgreSQL.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="lesson-action-buttons">
+            <form method="POST" action="{{ url_for('complete_lesson', lesson_id=lesson.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn {% if is_completed %}btn-outline-safe{% else %}btn-primary{% endif %}">
+                    {% if is_completed %}Completed &check;{% else %}Mark as Completed{% endif %}
+                </button>
+            </form>
+
+            {% if question_count > 0 %}
+            <a href="{{ url_for('take_quiz', lesson_id=lesson.id) }}" class="btn btn-secondary">
+                Take Topic Quiz ({{ question_count }} Qs) &rarr;
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Previous & Next Lesson Navigation -->
+    <nav class="lesson-pager" aria-label="Lesson navigation">
+        {% if prev_lesson %}
+        <a href="{{ url_for('lesson_detail', lesson_id=prev_lesson.id) }}" class="pager-card">
+            <span class="pager-label">&larr; Previous Lesson</span>
+            <span class="pager-title">{{ prev_lesson.title }}</span>
+        </a>
+        {% else %}
+        <div class="pager-card pager-disabled">
+            <span class="pager-label">Start of Curriculum</span>
+            <span class="pager-title">This is Lesson 1</span>
+        </div>
+        {% endif %}
+
+        {% if next_lesson %}
+        <a href="{{ url_for('lesson_detail', lesson_id=next_lesson.id) }}" class="pager-card pager-next">
+            <span class="pager-label">Next Lesson &rarr;</span>
+            <span class="pager-title">{{ next_lesson.title }}</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('quiz_arena') }}" class="pager-card pager-next">
+            <span class="pager-label">All Lessons Read &rarr;</span>
+            <span class="pager-title">Enter Cyber Quiz Arena</span>
+        </a>
+        {% endif %}
+    </nav>
+</section>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Student Profile | CyberLearn{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="page-header-row">
+        <div>
+            <span class="section-kicker">STUDENT PROFILE</span>
+            <h1 class="page-title">Your CyberLearn Profile</h1>
+            <p class="section-subtitle">View your registered details or update your Full Name, College Name, Department, and Year of Study.</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="dashboard-two-col">
+        <!-- Profile Information Card -->
+        <article class="panel-card">
+            <div class="profile-summary-card" style="margin-bottom: 1.25rem; padding: 1.25rem;">
+                <div class="profile-avatar">{{ student.full_name[:2] | upper }}</div>
+                <div>
+                    <h2 style="font-family: var(--font-display); font-size: 1.3rem;">
+                        {{ student.full_name }}
+                    </h2>
+                    <p class="mono profile-email">{{ student.email }}</p>
+                </div>
+            </div>
+
+            <dl class="profile-details-list">
+                <div class="profile-detail-row">
+                    <dt>College Name</dt>
+                    <dd>{{ student.college_name }}</dd>
+                </div>
+                <div class="profile-detail-row">
+                    <dt>Department</dt>
+                    <dd>{{ student.department }}</dd>
+                </div>
+                <div class="profile-detail-row">
+                    <dt>Year of Study</dt>
+                    <dd>{{ student.year_of_study }}</dd>
+                </div>
+                <div class="profile-detail-row">
+                    <dt>Account Created</dt>
+                    <dd class="mono">{{ student.created_at.strftime('%Y-%m-%d') }}</dd>
+                </div>
+            </dl>
+        </article>
+
+        <!-- Edit Profile Form (Saved in PostgreSQL) -->
+        <article class="panel-card">
+            <h2 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.35rem;">
+                Edit Profile
+            </h2>
+            <p class="section-subtitle" style="margin-bottom: 1.25rem;">
+                Keep your academic details up to date. Email changes require separate verification and are locked here.
+            </p>
+
+            <form method="POST" action="{{ url_for('update_profile') }}" class="auth-form" id="profileEditForm" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="edit_full_name" class="form-label">Full Name</label>
+                    <input
+                        type="text"
+                        id="edit_full_name"
+                        name="full_name"
+                        class="form-input {% if errors.full_name %}is-invalid{% endif %}"
+                        value="{{ student.full_name }}"
+                        required
+                    >
+                    {% if errors.full_name %}
+                        <p class="field-error" role="alert">{{ errors.full_name }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_email" class="form-label">Email Address (Verified Account ID)</label>
+                    <input type="email" id="edit_email" class="form-input" value="{{ student.email }}" readonly>
+                    <p class="field-hint">Email address cannot be modified without verification.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_college" class="form-label">College Name</label>
+                    <input
+                        type="text"
+                        id="edit_college"
+                        name="college_name"
+                        class="form-input {% if errors.college_name %}is-invalid{% endif %}"
+                        value="{{ student.college_name }}"
+                        required
+                    >
+                    {% if errors.college_name %}
+                        <p class="field-error" role="alert">{{ errors.college_name }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="edit_department" class="form-label">Department</label>
+                        <input
+                            type="text"
+                            id="edit_department"
+                            name="department"
+                            class="form-input {% if errors.department %}is-invalid{% endif %}"
+                            value="{{ student.department }}"
+                            required
+                        >
+                        {% if errors.department %}
+                            <p class="field-error" role="alert">{{ errors.department }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_year" class="form-label">Year of Study</label>
+                        <select
+                            id="edit_year"
+                            name="year_of_study"
+                            class="form-input form-select {% if errors.year_of_study %}is-invalid{% endif %}"
+                            required
+                        >
+                            {% for option in year_options %}
+                            <option value="{{ option }}" {% if student.year_of_study == option %}selected{% endif %}>
+                                {{ option }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.year_of_study %}
+                            <p class="field-error" role="alert">{{ errors.year_of_study }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <p class="field-error" id="profileEditError" role="alert" hidden></p>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    Save Profile
+                </button>
+            </form>
+        </article>
+    </div>
+</section>
+{% endblock %}
