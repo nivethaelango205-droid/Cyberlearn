@@ -13,7 +13,117 @@ never inserts duplicate records.
 import json
 from sqlalchemy.exc import SQLAlchemyError
 
-from models import Lesson, QuizQuestion, db
+from models import (
+    AwarenessActivity,
+    BeginnerStudyMaterial,
+    Course,
+    Lesson,
+    PlatformSetting,
+    Quiz,
+    QuizQuestion,
+    StudyMaterial,
+    db,
+)
+from beginner_materials_data import BEGINNER_STUDY_MATERIALS_DATA
+
+
+COURSES_SEED_DATA = [
+    {
+        "title": "Cybersecurity Foundations",
+        "slug": "cybersecurity-foundations",
+        "category": "Core Security",
+        "level": "Beginner",
+        "description": "Core concepts including the CIA Triad, digital hygiene, and everyday personal data defense.",
+        "thumbnail_url": "/static/images/hero-edtech-platform.svg",
+        "topics": ["Cybersecurity Basics", "Data Privacy & Protection"],
+        "sort_order": 1,
+    },
+    {
+        "title": "Phishing & Online Fraud Defense",
+        "slug": "phishing-fraud-defense",
+        "category": "Threat Awareness",
+        "level": "Beginner",
+        "description": "Learn to spot spoofed domains, urgency scams, smishing, and digital payment traps safely.",
+        "thumbnail_url": "/static/images/login-cyber-shield.svg",
+        "topics": ["Phishing & Social Engineering", "Digital Fraud Prevention"],
+        "sort_order": 2,
+    },
+    {
+        "title": "Account & Password Security",
+        "slug": "account-password-security",
+        "category": "Identity & Access",
+        "level": "Beginner",
+        "description": "Master passphrases, password managers, multi-factor authentication (2FA/MFA), and anti-takeover habits.",
+        "thumbnail_url": "/static/images/register-cyber-tunnel.svg",
+        "topics": ["Password & Auth Security", "Multi-Factor Authentication"],
+        "sort_order": 3,
+    },
+    {
+        "title": "Safe Browsing & Privacy Protection",
+        "slug": "safe-browsing-privacy",
+        "category": "Network & Privacy",
+        "level": "Intermediate",
+        "description": "Secure your social media profiles, verify HTTPS connections, and harden browser privacy.",
+        "thumbnail_url": "/static/images/hero-edtech-platform.svg",
+        "topics": ["Social Media Privacy", "Network & Web Browsing"],
+        "sort_order": 4,
+    },
+]
+
+STUDY_MATERIALS_SEED_DATA = [
+    {
+        "title": "CIA Triad & Digital Hygiene Cheat Sheet",
+        "material_type": "Cheat Sheet",
+        "course_slug": "cybersecurity-foundations",
+        "description": "Quick student reference covering Confidentiality, Integrity, Availability, device locking, and backups.",
+        "content_text": (
+            "CYBERLEARN STUDY CHEAT SHEET: CIA TRIAD & DIGITAL HYGIENE\n\n"
+            "1. Confidentiality: Keep private files, passwords, and messages hidden from unauthorized viewers.\n"
+            "2. Integrity: Ensure data cannot be altered silently by attackers or malicious scripts.\n"
+            "3. Availability: Keep systems, notes, and services accessible via updates and offline backups.\n"
+            "4. Daily Campus Habits: Lock screens when stepping away, update OS/browsers promptly, apply least privilege."
+        ),
+    },
+    {
+        "title": "Phishing Red Flags & Online Fraud Checklist",
+        "material_type": "Checklist",
+        "course_slug": "phishing-fraud-defense",
+        "description": "Step-by-step verification guide for spotting lookalike domains, fake delivery SMS, and prize scams.",
+        "content_text": (
+            "CYBERLEARN VERIFICATION CHECKLIST: PHISHING & FRAUD\n\n"
+            "[ ] Inspect the actual domain after '@' and in any embedded URL before clicking.\n"
+            "[ ] Pause on artificial urgency ('Closes in 2 hours', 'Account suspended immediately').\n"
+            "[ ] Never reply with banking PINs, OTP codes, or gift card numbers.\n"
+            "[ ] Open official portals via saved bookmarks rather than email/SMS login buttons."
+        ),
+    },
+    {
+        "title": "Passphrases, Password Managers & 2FA Handbook",
+        "material_type": "Study Guide",
+        "course_slug": "account-password-security",
+        "description": "Practical guide to building 14+ character unique passphrases and configuring authenticator apps.",
+        "content_text": (
+            "CYBERLEARN STUDY GUIDE: PASSWORD & MFA DEFENSE\n\n"
+            "1. Replace short predictable passwords with unique 4+ random-word passphrases (14+ characters).\n"
+            "2. Never reuse the same password between college portals, email, banking, and gaming sites.\n"
+            "3. Prefer app-based TOTP authenticators or hardware security keys over SMS OTP when available.\n"
+            "4. Reject unexpected MFA push notifications immediately (MFA fatigue defense)."
+        ),
+    },
+    {
+        "title": "Safe Campus Browsing & Social Privacy Reference",
+        "material_type": "Reference",
+        "course_slug": "safe-browsing-privacy",
+        "description": "Checklist for HTTPS checks, open public Wi-Fi hygiene, and locking down social media visibility.",
+        "content_text": (
+            "CYBERLEARN REFERENCE: SAFE BROWSING & PRIVACY\n\n"
+            "1. Verify HTTPS padlock and exact hostname on every login form.\n"
+            "2. Avoid sensitive banking or grade-portal logins over untrusted open public Wi-Fi without VPN.\n"
+            "3. Audit social media privacy settings: limit birthdates, ID photos, and location sharing.\n"
+            "4. Never download browser updates from pop-up banners; update through official browser settings."
+        ),
+    },
+]
 
 
 LESSONS_DATA = [
@@ -689,9 +799,114 @@ PHISHING_CHALLENGE_CASES = [
 ]
 
 
+def seed_courses_quizzes_and_awareness() -> None:
+    """Idempotently seed default Courses, Quizzes, AwarenessActivities, and PlatformSetting."""
+    topic_to_course: dict[str, Course] = {}
+    slug_to_course: dict[str, Course] = {}
+    for c_item in COURSES_SEED_DATA:
+        course = Course.query.filter_by(slug=c_item["slug"]).first()
+        if course is None:
+            course = Course(
+                title=c_item["title"],
+                slug=c_item["slug"],
+                category=c_item["category"],
+                level=c_item["level"],
+                description=c_item["description"],
+                thumbnail_url=c_item["thumbnail_url"],
+                is_published=True,
+                sort_order=c_item["sort_order"],
+            )
+            db.session.add(course)
+            db.session.flush()
+        slug_to_course[c_item["slug"]] = course
+        for t in c_item["topics"]:
+            topic_to_course[t] = course
+
+    for lesson in Lesson.query.order_by(Lesson.id.asc()).all():
+        if lesson.course_id is None and lesson.topic in topic_to_course:
+            lesson.course_id = topic_to_course[lesson.topic].id
+
+        if lesson.questions:
+            quiz = Quiz.query.filter_by(lesson_id=lesson.id).first()
+            if quiz is None:
+                quiz = Quiz(
+                    title=f"{lesson.title} Quiz",
+                    topic=lesson.topic,
+                    course_id=lesson.course_id,
+                    lesson_id=lesson.id,
+                    instructions=lesson.quiz_instructions or "Answer all questions carefully.",
+                    is_published=lesson.is_published,
+                )
+                db.session.add(quiz)
+                db.session.flush()
+            elif quiz.course_id is None and lesson.course_id is not None:
+                quiz.course_id = lesson.course_id
+            for q in lesson.questions:
+                if q.quiz_id is None:
+                    q.quiz_id = quiz.id
+
+    for sm_item in STUDY_MATERIALS_SEED_DATA:
+        if StudyMaterial.query.filter_by(title=sm_item["title"]).first() is None:
+            parent_course = slug_to_course.get(sm_item["course_slug"])
+            db.session.add(
+                StudyMaterial(
+                    title=sm_item["title"],
+                    material_type=sm_item["material_type"],
+                    description=sm_item["description"],
+                    content_text=sm_item["content_text"],
+                    course_id=parent_course.id if parent_course else None,
+                    is_published=True,
+                )
+            )
+
+    for b_item in BEGINNER_STUDY_MATERIALS_DATA:
+        exists = BeginnerStudyMaterial.query.filter(
+            (BeginnerStudyMaterial.slug == b_item["slug"])
+            | (BeginnerStudyMaterial.title == b_item["title"])
+        ).first()
+        if exists is None:
+            db.session.add(
+                BeginnerStudyMaterial(
+                    module_number=b_item["module_number"],
+                    module_title=b_item["module_title"],
+                    topic_order=b_item["topic_order"],
+                    slug=b_item["slug"],
+                    title=b_item["title"],
+                    summary=b_item["summary"],
+                    difficulty=b_item.get("difficulty", "Beginner"),
+                    estimated_minutes=b_item.get("estimated_minutes", 6),
+                    content_body=b_item["content_body"],
+                    key_concepts_json=json.dumps(b_item.get("key_concepts", [])),
+                    real_world_example=b_item.get("real_world_example", ""),
+                    safety_tip=b_item.get("safety_tip", ""),
+                    is_published=True,
+                )
+            )
+
+    if AwarenessActivity.query.count() == 0:
+        for case in PHISHING_CHALLENGE_CASES:
+            db.session.add(
+                AwarenessActivity(
+                    title=case["subject"],
+                    activity_type="phishing_example" if case["is_suspicious"] else "safety_scenario",
+                    channel=case["channel"],
+                    sender_label=f"{case['sender_name']} <{case['sender_address']}>",
+                    subject_line=case["subject"],
+                    message_body=f"{case['body']}\n\nLink Preview: {case['link_preview']}",
+                    expected_verdict="suspicious" if case["is_suspicious"] else "legitimate",
+                    warning_signs_json=json.dumps(case["warning_signs"]),
+                    explanation=case["explanation"],
+                    is_published=True,
+                )
+            )
+
+    if PlatformSetting.query.first() is None:
+        db.session.add(PlatformSetting())
+
+
 def seed_lessons_and_questions() -> tuple[int, int]:
     """
-    Insert the 8 lessons and their educational quiz questions without duplicates.
+    Insert the 8 lessons, default courses, quizzes, awareness cases & settings without duplicates.
     Returns (lessons_created, questions_created).
     """
     lessons_created = 0
@@ -743,6 +958,7 @@ def seed_lessons_and_questions() -> tuple[int, int]:
                 )
                 questions_created += 1
 
+    seed_courses_quizzes_and_awareness()
     db.session.commit()
     return lessons_created, questions_created
 
@@ -758,12 +974,19 @@ def main() -> None:
 
     with app.app_context():
         try:
+            from cyber_domain.service import seed_cybersecurity_domain
+
             lessons_added, questions_added = seed_lessons_and_questions()
             total_lessons = Lesson.query.count()
             total_questions = QuizQuestion.query.count()
+            c_mods, c_less, c_qs = seed_cybersecurity_domain()
             print(
-                f"[OK] Seed complete: +{lessons_added} lessons ({total_lessons} total), "
-                f"+{questions_added} quiz questions ({total_questions} total)."
+                f"[OK] Seed complete: +{lessons_added} hub lessons ({total_lessons} total), "
+                f"+{questions_added} hub quiz questions ({total_questions} total)."
+            )
+            print(
+                f"[OK] Cybersecurity Domain seeded: +{c_mods} modules, "
+                f"+{c_less} lessons, +{c_qs} questions."
             )
         except SQLAlchemyError as exc:
             db.session.rollback()

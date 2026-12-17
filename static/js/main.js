@@ -2,18 +2,21 @@
  * CyberLearn - Interactive Frontend JavaScript
  * --------------------------------------------
  * Handles:
- * 1. Mobile navigation menu open/close toggle & navbar dropdowns.
- * 2. Scroll-reveal entrance animations for homepage sections.
- * 3. Learning track inline lab preview drawers.
+ * 1. Mobile navigation menu open/close toggle, dropdowns & notification popover.
+ * 2. Scroll-reveal entrance animations for sections.
+ * 3. Learning track inline lab preview drawers & FAQ accordion.
  * 4. Homepage "Spot the Security Red Flag" Awareness Lab demo.
- * 5. Auth UX: Password visibility toggles, strength bar, match hint, and client-side validation.
- * 6. Learning Hub live search filter.
+ * 5. Auth UX: Password visibility toggles, strength bar, match hint, and validation.
+ * 6. Learning Hub live search filter & Lesson local study notes / checklist export.
  * 7. Progressive step-by-step Quiz Question stepper submitting via real POST to Flask.
+ * 8. Smooth page-fade transition between Auth pages.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     // =========================================================================
-    // 1. Mobile Navigation Menu & Dropdown Toggles
+    // 1. Mobile Navigation Menu, Dropdowns & Notification Popover
     // =========================================================================
     const navToggle = document.getElementById("navToggle");
     const navMenu = document.getElementById("navMenu");
@@ -33,6 +36,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const dropdowns = document.querySelectorAll(".nav-dropdown");
+    const notifyBtn = document.getElementById("navNotifyBtn");
+    const notifyDrawer = document.getElementById("navNotifyDrawer");
+
     dropdowns.forEach((dropdown) => {
         const toggleBtn = dropdown.querySelector(".nav-dropdown-toggle");
         if (!toggleBtn) return;
@@ -41,6 +47,10 @@ document.addEventListener("DOMContentLoaded", () => {
             event.stopPropagation();
             const isOpen = dropdown.classList.toggle("is-open");
             toggleBtn.setAttribute("aria-expanded", String(isOpen));
+            if (notifyDrawer && notifyBtn) {
+                notifyDrawer.setAttribute("hidden", "");
+                notifyBtn.setAttribute("aria-expanded", "false");
+            }
 
             dropdowns.forEach((other) => {
                 if (other !== dropdown) {
@@ -52,19 +62,58 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    if (notifyBtn && notifyDrawer) {
+        notifyBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const isHidden = notifyDrawer.hasAttribute("hidden");
+            if (isHidden) {
+                notifyDrawer.removeAttribute("hidden");
+                notifyBtn.setAttribute("aria-expanded", "true");
+            } else {
+                notifyDrawer.setAttribute("hidden", "");
+                notifyBtn.setAttribute("aria-expanded", "false");
+            }
+            dropdowns.forEach((dropdown) => {
+                dropdown.classList.remove("is-open");
+                const toggleBtn = dropdown.querySelector(".nav-dropdown-toggle");
+                if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
+            });
+        });
+
+        notifyDrawer.addEventListener("click", (event) => event.stopPropagation());
+    }
+
     document.addEventListener("click", () => {
         dropdowns.forEach((dropdown) => {
             dropdown.classList.remove("is-open");
             const toggleBtn = dropdown.querySelector(".nav-dropdown-toggle");
             if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
         });
+        if (notifyDrawer && notifyBtn) {
+            notifyDrawer.setAttribute("hidden", "");
+            notifyBtn.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    // Global keyboard shortcut "/" focuses navbar search when not typing in an input
+    const navSearchInput = document.getElementById("navGlobalSearch");
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "/" &&
+            navSearchInput &&
+            document.activeElement &&
+            !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)
+        ) {
+            event.preventDefault();
+            navSearchInput.focus();
+        }
     });
 
     // =========================================================================
     // 2. Subtle Scroll-Reveal Animations
     // =========================================================================
     const revealItems = document.querySelectorAll(".reveal-on-scroll");
-    if (revealItems.length && "IntersectionObserver" in window) {
+    if (revealItems.length && "IntersectionObserver" in window && !prefersReducedMotion) {
         document.body.classList.add("reveal-ready");
         const observer = new IntersectionObserver(
             (entries, obs) => {
@@ -75,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 });
             },
-            { threshold: 0.12 }
+            { threshold: 0.1 }
         );
 
         revealItems.forEach((el) => {
@@ -86,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================================================================
-    // 3. Learning Track Preview Drawers
+    // 3. Learning Track Preview Drawers & FAQ Accordion
     // =========================================================================
     document.querySelectorAll(".btn-track-preview").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -103,6 +152,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 drawer.setAttribute("hidden", "");
                 btn.textContent = "Preview Lab Details";
                 btn.setAttribute("aria-expanded", "false");
+            }
+        });
+    });
+
+    document.querySelectorAll(".faq-trigger").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+            const panelId = trigger.getAttribute("aria-controls");
+            const panel = panelId ? document.getElementById(panelId) : null;
+            if (!panel) return;
+            const isHidden = panel.hasAttribute("hidden");
+            if (isHidden) {
+                panel.removeAttribute("hidden");
+                trigger.setAttribute("aria-expanded", "true");
+            } else {
+                panel.setAttribute("hidden", "");
+                trigger.setAttribute("aria-expanded", "false");
             }
         });
     });
@@ -388,9 +453,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const checks = [
                 { el: document.getElementById("full_name"), test: (v) => v.trim().length >= 2, msg: "Full name must be at least 2 characters." },
                 { el: document.getElementById("email"), test: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()), msg: "Please enter a valid email address." },
-                { el: document.getElementById("college_name"), test: (v) => v.trim().length >= 2, msg: "College name is required." },
-                { el: document.getElementById("department"), test: (v) => v.trim().length >= 2, msg: "Department is required." },
-                { el: document.getElementById("year_of_study"), test: (v) => v.trim().length > 0, msg: "Please select your year of study." },
+                { el: document.getElementById("college_name"), test: (v) => !v.trim() || v.trim().length >= 2, msg: "College name must be at least 2 characters." },
+                { el: document.getElementById("department"), test: (v) => !v.trim() || v.trim().length >= 2, msg: "Department must be at least 2 characters." },
                 { el: document.getElementById("password"), test: (v) => v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v), msg: "Password must be 8+ chars with at least one letter and one number." },
                 { el: document.getElementById("confirm_password"), test: (v) => v.length > 0 && v === (document.getElementById("password")?.value || ""), msg: "Passwords do not match." },
             ];
@@ -436,14 +500,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================================================================
-    // 6. Learning Hub Live Search Filter
+    // 6. Learning Hub Search & Lesson Study Notes / Summary Download
     // =========================================================================
     const lessonSearchInput = document.getElementById("lessonSearchInput");
     const lessonCards = document.querySelectorAll("#lessonsGrid .lesson-card");
     const lessonSearchEmpty = document.getElementById("lessonSearchEmpty");
 
     if (lessonSearchInput && lessonCards.length) {
-        lessonSearchInput.addEventListener("input", () => {
+        const applyLessonFilter = () => {
             const query = lessonSearchInput.value.trim().toLowerCase();
             let visibleCount = 0;
 
@@ -462,6 +526,44 @@ document.addEventListener("DOMContentLoaded", () => {
                     lessonSearchEmpty.setAttribute("hidden", "");
                 }
             }
+        };
+
+        lessonSearchInput.addEventListener("input", applyLessonFilter);
+        if (lessonSearchInput.value.trim()) applyLessonFilter();
+    }
+
+    const lessonNotesEl = document.getElementById("lessonStudyNotes");
+    const lessonNotesStatus = document.getElementById("lessonNotesStatus");
+    if (lessonNotesEl) {
+        const lessonKey = `cyberlearn_notes_${lessonNotesEl.dataset.lessonId || "0"}`;
+        try {
+            const saved = localStorage.getItem(lessonKey);
+            if (saved !== null) lessonNotesEl.value = saved;
+            lessonNotesEl.addEventListener("input", () => {
+                localStorage.setItem(lessonKey, lessonNotesEl.value);
+                if (lessonNotesStatus) {
+                    lessonNotesStatus.textContent = "Saved locally in your browser";
+                }
+            });
+        } catch (_err) {
+            // Storage disabled in restricted browser contexts; fail silently.
+        }
+    }
+
+    const downloadChecklistBtn = document.getElementById("downloadLessonSummaryBtn");
+    if (downloadChecklistBtn) {
+        downloadChecklistBtn.addEventListener("click", () => {
+            const title = downloadChecklistBtn.dataset.lessonTitle || "CyberLearn-Lesson";
+            const summaryText = downloadChecklistBtn.dataset.summaryText || title;
+            const blob = new Blob([summaryText], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-checklist.txt`;
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+            URL.revokeObjectURL(url);
         });
     }
 
@@ -546,9 +648,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================================================================
-    // 8. Smooth Transition Between Login & Registration Pages
+    // 8. Smooth Transition Between Auth Pages
     // =========================================================================
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const transitionTarget = document.querySelector(".page-transition-target");
 
     if (transitionTarget && !prefersReducedMotion) {
@@ -560,8 +661,202 @@ document.addEventListener("DOMContentLoaded", () => {
                 transitionTarget.classList.add("is-transitioning-out");
                 setTimeout(() => {
                     window.location.href = dest;
-                }, 190);
+                }, 180);
             });
+        });
+    }
+
+    // =========================================================================
+    // 9. Cybersecurity Domain: Password Strength Checker & Practice Zone Labs
+    // =========================================================================
+    // Educational Password Strength Checker (Strictly browser memory only; never saved/sent)
+    const eduPwInput = document.getElementById("eduPasswordCheckerInput");
+    const eduPwBar = document.getElementById("eduPwBar");
+    const eduPwFeedback = document.getElementById("eduPwFeedback");
+
+    if (eduPwInput && eduPwBar && eduPwFeedback) {
+        const commonSamples = ["password", "123456", "qwerty", "admin", "summer", "winter", "campus", "welcome"];
+        eduPwInput.addEventListener("input", () => {
+            const val = eduPwInput.value;
+            if (!val) {
+                eduPwBar.style.width = "0%";
+                eduPwFeedback.textContent = "Enter a sample passphrase above to inspect length, variety, and pattern safety.";
+                return;
+            }
+            let pts = 0;
+            const tips = [];
+            if (val.length >= 8) pts += 20; else tips.push("use 14+ characters");
+            if (val.length >= 14) pts += 25;
+            if (/[a-z]/.test(val) && /[A-Z]/.test(val)) pts += 15; else tips.push("mix upper & lowercase");
+            if (/\d/.test(val)) pts += 15; else tips.push("include digits");
+            if (/[^A-Za-z0-9]/.test(val)) pts += 15; else tips.push("include symbols");
+
+            const lower = val.toLowerCase();
+            const hasCommon = commonSamples.some((w) => lower.includes(w));
+            if (hasCommon && val.length < 14) {
+                pts = Math.min(pts, 40);
+                tips.push("avoid predictable short dictionary patterns");
+            } else if (!hasCommon) {
+                pts += 10;
+            }
+
+            pts = Math.min(100, pts);
+            eduPwBar.style.width = `${pts}%`;
+            const tier = pts >= 85 ? "Strong Passphrase" : pts >= 55 ? "Moderate" : "Weak";
+            eduPwFeedback.textContent = `${tier} (${pts}/100) — Length: ${val.length} chars${tips.length ? " | Tip: " + tips.join(", ") : " | Great length & character diversity!"}`;
+        });
+    }
+
+    // Helper for Interactive Card Selection Activities (Phishing, Habits, Network, Scenarios)
+    function wireQuizActivity(cardSelector, btnSelector, scoreElId, labelOk, labelNo, attrReason) {
+        const cards = document.querySelectorAll(cardSelector);
+        const scoreEl = document.getElementById(scoreElId);
+        if (!cards.length) return;
+        const answers = new Map();
+
+        cards.forEach((card, idx) => {
+            const correct = card.dataset.correct;
+            const reason = card.dataset[attrReason] || "";
+            const fb = card.querySelector(".pz-feedback");
+            card.querySelectorAll(btnSelector).forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const guess = btn.dataset.guess;
+                    const ok = guess === correct;
+                    answers.set(idx, ok);
+                    card.classList.remove("result-correct", "result-wrong");
+                    card.classList.add(ok ? "result-correct" : "result-wrong");
+                    if (fb) {
+                        fb.textContent = `${ok ? labelOk : labelNo} ${reason}`;
+                        fb.removeAttribute("hidden");
+                    }
+                    if (scoreEl) {
+                        const rightCount = Array.from(answers.values()).filter(Boolean).length;
+                        scoreEl.textContent = `Score: ${rightCount} / ${cards.length}`;
+                    }
+                });
+            });
+        });
+    }
+
+    wireQuizActivity("[data-pz-phish-card]", ".pz-phish-btn", "pzPhishScore", "[Correct]", "[Check Clues]", "clues");
+    wireQuizActivity("[data-pz-habit-card]", ".pz-habit-btn", "pzHabitScore", "[Secure Match]", "[Watch Out]", "reason");
+    wireQuizActivity("[data-pz-net-card]", ".pz-net-btn", "pzNetScore", "[Correct]", "[Try Again]", "reason");
+    wireQuizActivity("[data-pz-scen-card]", ".pz-scen-btn", "pzScenScore", "[Safest Response]", "[Risky Choice]", "reason");
+
+    // Activity 5: Local Educational Encryption Shift & SHA-256 Hashing Demo
+    const cryptoInput = document.getElementById("cryptoDemoInput");
+    const cryptoShift = document.getElementById("cryptoShiftKey");
+    const btnEncrypt = document.getElementById("btnRunEncrypt");
+    const btnDecrypt = document.getElementById("btnRunDecrypt");
+    const outCipher = document.getElementById("cryptoCipherOut");
+    const outPlain = document.getElementById("cryptoPlainOut");
+    const outHash = document.getElementById("cryptoHashOut");
+
+    const caesarShift = (text, shift) =>
+        Array.from(text)
+            .map((ch) => {
+                const code = ch.charCodeAt(0);
+                if (code >= 65 && code <= 90) {
+                    return String.fromCharCode(((code - 65 + shift + 26) % 26) + 65);
+                }
+                if (code >= 97 && code <= 122) {
+                    return String.fromCharCode(((code - 97 + shift + 26) % 26) + 97);
+                }
+                return ch;
+            })
+            .join("");
+
+    async function runCryptoDemo() {
+        if (!cryptoInput || !outCipher || !outHash) return;
+        const msg = cryptoInput.value || "";
+        const shift = Math.max(1, Math.min(25, Number(cryptoShift?.value || 5)));
+        const encrypted = caesarShift(msg, shift);
+        outCipher.textContent = encrypted || "—";
+        if (outPlain) outPlain.textContent = "(click Decrypt Ciphertext)";
+
+        if (window.crypto?.subtle) {
+            const bytes = new TextEncoder().encode(msg);
+            const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+            outHash.textContent = Array.from(new Uint8Array(digest))
+                .map((b) => b.toString(16).padStart(2, "0"))
+                .join("");
+        } else {
+            outHash.textContent = "Web Crypto API unavailable in this browser context";
+        }
+    }
+
+    if (btnEncrypt) {
+        btnEncrypt.addEventListener("click", runCryptoDemo);
+        runCryptoDemo();
+    }
+    if (btnDecrypt && outCipher && outPlain) {
+        btnDecrypt.addEventListener("click", () => {
+            const shift = Math.max(1, Math.min(25, Number(cryptoShift?.value || 5)));
+            const cipher = outCipher.textContent || "";
+            if (cipher && cipher !== "—") {
+                outPlain.textContent = caesarShift(cipher, -shift);
+            }
+        });
+    }
+
+    // =========================================================================
+    // 10. Homepage Animated Counters & Gentle Hero Parallax
+    // =========================================================================
+    const counterNodes = document.querySelectorAll("[data-count-target]");
+    if (counterNodes.length) {
+        const animateCounter = (el) => {
+            if (el.dataset.counted === "true") return;
+            el.dataset.counted = "true";
+            const target = Number(el.dataset.countTarget || 0);
+            const suffix = el.dataset.countSuffix || "";
+            if (prefersReducedMotion || target <= 0) {
+                el.textContent = `${target}${suffix}`;
+                return;
+            }
+            const durationMs = 900;
+            const start = performance.now();
+            const step = (now) => {
+                const progress = Math.min(1, (now - start) / durationMs);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = `${Math.round(target * eased)}${suffix}`;
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = `${target}${suffix}`;
+                }
+            };
+            requestAnimationFrame(step);
+        };
+
+        if ("IntersectionObserver" in window && !prefersReducedMotion) {
+            const countObs = new IntersectionObserver(
+                (entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            animateCounter(entry.target);
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.25 }
+            );
+            counterNodes.forEach((node) => countObs.observe(node));
+        } else {
+            counterNodes.forEach(animateCounter);
+        }
+    }
+
+    const parallaxStage = document.querySelector("[data-parallax-stage] .holo-stage");
+    if (parallaxStage && !prefersReducedMotion) {
+        const heroWrap = parallaxStage.closest(".hero-surface");
+        heroWrap?.addEventListener("mousemove", (evt) => {
+            const rect = heroWrap.getBoundingClientRect();
+            const dx = ((evt.clientX - rect.left) / rect.width - 0.5) * 8;
+            const dy = ((evt.clientY - rect.top) / rect.height - 0.5) * 6;
+            parallaxStage.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        heroWrap?.addEventListener("mouseleave", () => {
+            parallaxStage.style.transform = "translate3d(0, 0, 0)";
         });
     }
 });

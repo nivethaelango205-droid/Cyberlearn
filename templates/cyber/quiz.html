@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz_title }} | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container quiz-wrap">
+    <div class="breadcrumb-row">
+        <a href="{{ back_url }}" class="auth-link">&larr; {{ back_label }}</a>
+        <span class="topic-chip">70% PASS SCORE &bull; MULTI-FORMAT ASSESSMENT</span>
+    </div>
+
+    <div class="lesson-hero-card">
+        <span class="section-kicker">CYBERSECURITY QUIZ SYSTEM</span>
+        <h1 class="page-title">{{ quiz_title }}</h1>
+        <p class="lesson-lead">{{ quiz_subtitle }}</p>
+    </div>
+
+    {% if result %}
+    <div class="results-summary-card">
+        <div>
+            <h2>Final Score: <span class="gradient-text">{{ result.score }} / {{ result.total }}</span></h2>
+            <p>
+                Accuracy: <strong class="mono">{{ result.percentage }}%</strong> &bull;
+                <span class="status-pill {% if result.passed %}status-done{% else %}status-wrong{% endif %}">
+                    {% if result.passed %}&#10003; PASSED (+{{ result.xp_earned }} XP){% else %}&#10005; NEEDS REVISION (70% to pass){% endif %}
+                </span>
+            </p>
+        </div>
+        <div class="results-actions">
+            <a href="{{ submit_url }}" class="btn btn-primary btn-sm">Retake Quiz</a>
+            <a href="{{ back_url }}" class="btn btn-secondary btn-sm">{{ back_label }}</a>
+            <a href="{{ url_for('cyber.my_progress') }}" class="btn btn-secondary btn-sm">My Progress &rarr;</a>
+        </div>
+    </div>
+
+    <div class="quiz-list">
+        {% for item in result.graded_items %}
+        <article class="quiz-question-card {% if item.is_correct %}result-correct{% else %}result-wrong{% endif %}">
+            <div class="challenge-meta-row">
+                <span class="topic-chip">Question {{ loop.index }} &bull; {{ item.question.question_type | replace('_', ' ') | upper }}</span>
+                <span class="status-pill {% if item.is_correct %}status-done{% else %}status-wrong{% endif %}">
+                    {% if item.is_correct %}&#10003; Correct (+1 pt){% else %}&#10005; Incorrect (0 pt){% endif %}
+                </span>
+            </div>
+            <h3 class="quiz-q-title">{{ item.question.question_text }}</h3>
+            <div class="quiz-feedback-details">
+                <p><strong>Your Answer:</strong> {{ item.student_display }}</p>
+                <p><strong>Correct Answer:</strong> {{ item.correct_display }}</p>
+                <p class="verdict-explanation">{{ item.question.explanation }}</p>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <form method="POST" action="{{ submit_url }}" class="quiz-list">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {% for q in questions %}
+        <article class="quiz-question-card">
+            <span class="topic-chip">Question {{ loop.index }} of {{ questions | length }} &bull; {{ q.question_type | replace('_', ' ') | upper }}</span>
+            <h2 class="quiz-q-title">{{ q.question_text }}</h2>
+
+            {% if q.question_type in ('mcq', 'scenario') %}
+            <div class="quiz-options" role="radiogroup" aria-label="Options for Question {{ loop.index }}">
+                {% for letter, opt_text in q.options.items() %}
+                <label class="quiz-option-label">
+                    <input type="radio" name="q_{{ q.id }}" value="{{ letter }}" required>
+                    <span class="option-letter mono">{{ letter }}</span>
+                    <span>{{ opt_text }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% elif q.question_type == 'true_false' %}
+            <div class="choice-pills">
+                <label class="choice-pill"><input type="radio" name="q_{{ q.id }}" value="True" required> True</label>
+                <label class="choice-pill"><input type="radio" name="q_{{ q.id }}" value="False" required> False</label>
+            </div>
+            {% elif q.question_type == 'fill_blank' %}
+            <input type="text" name="q_{{ q.id }}" class="form-input" placeholder="Enter your missing word or short phrase..." required>
+            {% elif q.question_type == 'match' %}
+            <div style="display:grid; gap:0.75rem;">
+                {% set outer_q = q %}
+                {% for left_item in outer_q.options.get('left', []) %}
+                <div style="display:flex; gap:0.8rem; align-items:center; flex-wrap:wrap;">
+                    <span style="min-width:190px; font-weight:600;">{{ left_item }}</span>
+                    <select name="q_{{ outer_q.id }}_m_{{ loop.index0 }}" class="form-input" style="flex:1; min-width:220px;" required>
+                        <option value="">Select matching description...</option>
+                        {% for r_opt in outer_q.options.get('right', []) %}
+                        <option value="{{ r_opt }}">{{ r_opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </article>
+        {% endfor %}
+
+        <div class="submit-bar">
+            <button type="submit" class="btn btn-primary btn-cyber-glow">
+                Submit &amp; Grade Quiz &rarr;
+            </button>
+        </div>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

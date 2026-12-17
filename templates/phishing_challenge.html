@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Phishing Detective Challenge | CyberLearn{% endblock %}
+{% block title %}Phishing Detective Challenge | CYBERLEARN{% endblock %}
 
 {% block content %}
 <section class="section container">
@@ -46,7 +46,7 @@
             <div class="challenge-meta-row">
                 <span class="topic-chip">{{ item.case.channel }} &bull; Case #{{ item.case.id }}</span>
                 <span class="status-pill {% if item.is_correct %}status-done{% else %}status-wrong{% endif %}">
-                    {% if item.is_correct %}Correct (+1 pt){% else %}Incorrect{% endif %}
+                    {% if item.is_correct %}&#10003; Correct (+1 pt){% else %}&#10005; Incorrect{% endif %}
                 </span>
             </div>
 

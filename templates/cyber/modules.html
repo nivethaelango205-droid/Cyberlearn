@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}All Cybersecurity Modules | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="saas-workspace">
+        {% set active_tab = 'modules' %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div class="saas-main">
+            <div class="page-header-row" style="margin-bottom:0.5rem;">
+                <div>
+                    <span class="section-kicker">CURRICULUM CATALOG</span>
+                    <h1 class="page-title">All 10 Cybersecurity Modules</h1>
+                    <p class="section-subtitle">Structured sequentially from beginner foundations through career readiness (80 lessons total).</p>
+                </div>
+
+                <div class="filter-pills">
+                    <a href="{{ url_for('cyber.modules_list') }}" class="filter-pill {% if not path_filter %}active{% endif %}">All (10)</a>
+                    <a href="{{ url_for('cyber.modules_list', path='beginner') }}" class="filter-pill {% if path_filter == 'beginner' %}active{% endif %}">Beginner (1–4)</a>
+                    <a href="{{ url_for('cyber.modules_list', path='intermediate') }}" class="filter-pill {% if path_filter == 'intermediate' %}active{% endif %}">Intermediate (5–9)</a>
+                    <a href="{{ url_for('cyber.modules_list', path='advanced') }}" class="filter-pill {% if path_filter == 'advanced' %}active{% endif %}">Advanced (10)</a>
+                </div>
+            </div>
+
+            <div class="tracks-grid">
+                {% for ms in modules_list %}
+                <article class="track-card">
+                    <div class="course-thumb">
+                        <span class="track-badge">MODULE {{ "%02d" | format(ms.module.module_number) }}</span>
+                        <span class="status-pill {% if ms.is_completed %}status-done{% else %}status-pending{% endif %}">
+                            {% if ms.is_completed %}&#10003; Completed{% else %}{{ ms.module.level }}{% endif %}
+                        </span>
+                    </div>
+
+                    <h2 class="track-title">{{ ms.module.title }}</h2>
+                    <p class="track-desc">{{ ms.module.description }}</p>
+
+                    <div class="course-instructor-row">
+                        <span>{{ ms.total_lessons }} Lessons &bull; ~{{ ms.module.estimated_minutes }} min</span>
+                        <span class="mono">{{ ms.completed_lessons }}/{{ ms.total_lessons }} ({{ ms.completion_pct }}%)</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill-dynamic" style="width: {{ ms.completion_pct }}%;"></div>
+                    </div>
+
+                    <div class="lesson-card-actions">
+                        <a href="{{ url_for('cyber.module_detail', module_number=ms.module.module_number) }}" class="btn btn-primary btn-sm">
+                            Open Module &rarr;
+                        </a>
+                        <a href="{{ url_for('cyber.take_module_assessment', module_number=ms.module.module_number) }}" class="btn btn-secondary btn-sm">
+                            Assessment (10 Qs)
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

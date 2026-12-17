@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CyberLearn - Learn Smart. Stay Safe. Be Cyber Aware. An Interactive Cybersecurity Learning and Awareness Platform.">
-    <title>{% block title %}CyberLearn | Interactive Cybersecurity Academy{% endblock %}</title>
+    <meta name="description" content="CYBERLEARN - Learn Smarter. Build Your Future. An Interactive Cybersecurity Learning & Awareness Platform.">
+    <title>{% block title %}CYBERLEARN | Interactive Cybersecurity Academy{% endblock %}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='8.0') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='10.0') }}">
 </head>
 <body>
     <div class="cyber-bg" aria-hidden="true">
@@ -22,80 +22,177 @@
     <!-- ==================== NAVIGATION BAR ==================== -->
     <header class="site-header">
         <nav class="navbar container" aria-label="Main navigation">
-            <a href="{{ url_for('home') }}" class="brand-logo">
+            <a href="{{ url_for('home') }}" class="brand-logo" aria-label="CYBERLEARN Home">
                 <span class="brand-icon" aria-hidden="true">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                         <path d="m9 12 2 2 4-4"/>
                     </svg>
                 </span>
-                <span class="brand-text">Cyber<span class="brand-accent">Learn</span></span>
+                <span class="brand-text">CYBER<span class="brand-accent">LEARN</span></span>
             </a>
 
-            <button
-                type="button"
-                class="nav-toggle"
-                id="navToggle"
-                aria-label="Toggle navigation menu"
-                aria-expanded="false"
-                aria-controls="navMenu"
-            >
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-            </button>
+            <div class="nav-center" id="navMenu">
+                <ul class="nav-links">
+                    <li>
+                        <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}is-active{% endif %}">Home</a>
+                    </li>
+                    <li class="nav-dropdown">
+                        <button
+                            type="button"
+                            class="nav-link nav-dropdown-toggle {% if request.endpoint and request.endpoint.startswith('cyber.') %}is-active{% endif %}"
+                            aria-expanded="false"
+                        >
+                            Explore Skills &#9662;
+                        </button>
+                        <ul class="nav-dropdown-menu" style="left:0; right:auto; min-width:235px;">
+                            <li style="padding:0.35rem 0.75rem; font-size:0.72rem; font-family:var(--font-mono); color:var(--highlight-fuchsia); font-weight:700;">
+                                CYBERSECURITY DOMAIN
+                            </li>
+                            <li><a href="{{ url_for('cyber.overview') }}" class="nav-dropdown-item">Overview</a></li>
+                            <li><a href="{{ url_for('cyber.learning_path', path_slug='beginner') }}" class="nav-dropdown-item">Beginner Path</a></li>
+                            <li><a href="{{ url_for('cyber.learning_path', path_slug='intermediate') }}" class="nav-dropdown-item">Intermediate Path</a></li>
+                            <li><a href="{{ url_for('cyber.learning_path', path_slug='advanced') }}" class="nav-dropdown-item">Advanced Path</a></li>
+                            <li><a href="{{ url_for('cyber.modules_list') }}" class="nav-dropdown-item">All Modules (10)</a></li>
+                            <li><a href="{{ url_for('cyber.practice_zone') }}" class="nav-dropdown-item">Practice Zone</a></li>
+                            <li><a href="{{ url_for('cyber.quizzes_hub') }}" class="nav-dropdown-item">Quizzes</a></li>
+                            <li><a href="{{ url_for('cyber.achievements') }}" class="nav-dropdown-item">Achievements</a></li>
+                            <li><a href="{{ url_for('cyber.my_progress') }}" class="nav-dropdown-item">My Progress</a></li>
+                        </ul>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li>
+                        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}is-active{% endif %}">Dashboard</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('student_courses') }}" class="nav-link {% if request.endpoint == 'student_courses' %}is-active{% endif %}">Courses</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('lessons') }}" class="nav-link {% if request.endpoint in ('lessons', 'lesson_detail') %}is-active{% endif %}">Lessons</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('study_materials') }}" class="nav-link {% if request.endpoint in ('study_materials', 'beginner_study_material_detail') %}is-active{% endif %}">Materials</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('quiz_arena') }}" class="nav-link {% if request.endpoint in ('quiz_arena', 'take_quiz', 'take_custom_quiz') %}is-active{% endif %}">Quiz Arena</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('phishing_challenge') }}" class="nav-link {% if request.endpoint == 'phishing_challenge' %}is-active{% endif %}">Phishing Lab</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('learning_report') }}" class="nav-link {% if request.endpoint == 'learning_report' %}is-active{% endif %}">Report</a>
+                    </li>
+                    {% else %}
+                    <li>
+                        <a href="{{ url_for('home') }}#tracks" class="nav-link">Courses</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('home') }}#daily-brief" class="nav-link">Awareness Lab</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('home') }}#ai-learning" class="nav-link">AI Lab</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}is-active{% endif %}">About</a>
+                    </li>
+                    {% endif %}
+                </ul>
 
-            <ul class="nav-links" id="navMenu">
-                <li><a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}is-active{% endif %}">Home</a></li>
+                <form method="GET" action="{{ url_for('lessons') }}" class="nav-search-form" role="search">
+                    <label for="navGlobalSearch" class="sr-only">Search courses and lessons</label>
+                    <input
+                        type="search"
+                        id="navGlobalSearch"
+                        name="q"
+                        class="nav-search-input"
+                        placeholder="Search lessons... (/)"
+                        value="{{ search_query | default('') }}"
+                    >
+                    <button type="submit" class="nav-search-btn" aria-label="Search CyberLearn lessons">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.3-4.3"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <div class="nav-utilities">
+                <div class="nav-notify-wrap">
+                    <button
+                        type="button"
+                        class="nav-icon-btn"
+                        id="navNotifyBtn"
+                        aria-label="Platform notifications"
+                        aria-expanded="false"
+                        aria-controls="navNotifyDrawer"
+                    >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                        </svg>
+                        <span class="notify-badge" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="notify-dropdown" id="navNotifyDrawer" hidden role="region" aria-label="Platform updates">
+                        <div class="notify-dropdown-head">
+                            <span>Platform Notices</span>
+                            <span class="topic-chip">LIVE STATUS</span>
+                        </div>
+                        <div class="notify-item">
+                            <strong>Safe Fictional Training Mode</strong>
+                            All phishing and security labs use safe <code>.example</code> simulations.
+                        </div>
+                        <div class="notify-item">
+                            <strong>8 Guided Security Lessons</strong>
+                            Complete modules and 24 topic quiz checks to boost your Learning Score.
+                        </div>
+                    </div>
+                </div>
 
                 {% if current_user.is_authenticated %}
-                <li><a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}is-active{% endif %}">Dashboard</a></li>
-                <li><a href="{{ url_for('lessons') }}" class="nav-link {% if request.endpoint in ('lessons', 'lesson_detail') %}is-active{% endif %}">Lessons</a></li>
-                <li><a href="{{ url_for('quiz_arena') }}" class="nav-link {% if request.endpoint in ('quiz_arena', 'take_quiz') %}is-active{% endif %}">Quiz Arena</a></li>
-                <li><a href="{{ url_for('phishing_challenge') }}" class="nav-link {% if request.endpoint == 'phishing_challenge' %}is-active{% endif %}">Phishing Challenge</a></li>
-                <li><a href="{{ url_for('learning_report') }}" class="nav-link {% if request.endpoint == 'learning_report' %}is-active{% endif %}">Learning Report</a></li>
-
-                <li class="nav-dropdown">
-                    <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false">
-                        Explore &#9662;
+                <div class="nav-dropdown">
+                    <button
+                        type="button"
+                        class="nav-avatar-pill nav-dropdown-toggle"
+                        aria-expanded="false"
+                        aria-label="Open student account menu"
+                    >
+                        <span class="nav-avatar-circle" aria-hidden="true">{{ current_user.full_name[:2] | upper }}</span>
+                        <span class="nav-avatar-name">{{ current_user.full_name.split(' ')[0] }}</span>
+                        <span aria-hidden="true">&#9662;</span>
                     </button>
                     <ul class="nav-dropdown-menu">
-                        <li><a href="{{ url_for('home') }}#tracks" class="nav-dropdown-item">Tracks</a></li>
-                        <li><a href="{{ url_for('home') }}#daily-brief" class="nav-dropdown-item">Awareness Lab</a></li>
-                        <li><a href="{{ url_for('about') }}" class="nav-dropdown-item">How It Works</a></li>
-                        <li><a href="{{ url_for('profile') }}" class="nav-dropdown-item">Profile</a></li>
+                        <li><a href="{{ url_for('dashboard') }}" class="nav-dropdown-item">Student Dashboard</a></li>
+                        <li><a href="{{ url_for('profile') }}" class="nav-dropdown-item">Student Profile</a></li>
+                        <li><a href="{{ url_for('learning_report') }}" class="nav-dropdown-item">Smart Learning Report</a></li>
+                        <li><a href="{{ url_for('about') }}" class="nav-dropdown-item">About CyberLearn</a></li>
+                        <li>
+                            <form method="POST" action="{{ url_for('logout') }}" class="nav-logout-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn-nav-logout">Logout</button>
+                            </form>
+                        </li>
                     </ul>
-                </li>
-
-                <li>
-                    <form method="POST" action="{{ url_for('logout') }}" class="nav-logout-form">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn-nav-logout">Logout</button>
-                    </form>
-                </li>
+                </div>
                 {% else %}
-                <li><a href="{{ url_for('home') }}#tracks" class="nav-link">Tracks</a></li>
-                <li><a href="{{ url_for('home') }}#daily-brief" class="nav-link">Awareness Lab</a></li>
-                <li><a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}is-active{% endif %}">How It Works</a></li>
-
-                <li class="nav-dropdown">
-                    <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false">
-                        Academy &#9662;
-                    </button>
-                    <ul class="nav-dropdown-menu">
-                        <li><a href="{{ url_for('dashboard') }}" class="nav-dropdown-item">Dashboard</a></li>
-                        <li><a href="{{ url_for('lessons') }}" class="nav-dropdown-item">Lessons</a></li>
-                        <li><a href="{{ url_for('quiz_arena') }}" class="nav-dropdown-item">Quiz Arena</a></li>
-                        <li><a href="{{ url_for('phishing_challenge') }}" class="nav-dropdown-item">Phishing Challenge</a></li>
-                        <li><a href="{{ url_for('learning_report') }}" class="nav-dropdown-item">Learning Report</a></li>
-                        <li><a href="{{ url_for('profile') }}" class="nav-dropdown-item">Profile</a></li>
-                    </ul>
-                </li>
-
-                <li><a href="{{ url_for('login') }}" class="nav-link {% if request.endpoint == 'login' %}is-active{% endif %}">Login</a></li>
-                <li><a href="{{ url_for('register') }}" class="btn-nav-cta">Register</a></li>
+                <a href="{{ url_for('login') }}" class="nav-link {% if request.endpoint == 'login' %}is-active{% endif %}">Login</a>
+                <a href="{{ url_for('register') }}" class="btn-nav-cta">Sign Up</a>
                 {% endif %}
-            </ul>
+
+                <button
+                    type="button"
+                    class="nav-toggle"
+                    id="navToggle"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="false"
+                    aria-controls="navMenu"
+                >
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+            </div>
         </nav>
     </header>
 
@@ -118,36 +215,72 @@
 
     <!-- ==================== FOOTER ==================== -->
     <footer class="site-footer">
-        <div class="container footer-inner">
-            <div class="footer-brand">
-                <span class="brand-text">Cyber<span class="brand-accent">Learn</span></span>
-                <p class="footer-tagline">
-                    Learn Smart. Stay Safe. Be Cyber Aware. &mdash; Interactive Cybersecurity Learning &amp; Awareness Platform.
-                </p>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <span class="brand-text">CYBER<span class="brand-accent">LEARN</span></span>
+                    <p class="footer-tagline">
+                        Learn Smart. Stay Safe. Be Cyber Aware. Interactive cybersecurity learning, fictional threat labs, and student readiness analytics.
+                    </p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Explore Skills</h4>
+                    <ul>
+                        <li><a href="{{ url_for('cyber.overview') }}">Cybersecurity Overview</a></li>
+                        <li><a href="{{ url_for('cyber.learning_path', path_slug='beginner') }}">Beginner Path</a></li>
+                        <li><a href="{{ url_for('cyber.learning_path', path_slug='intermediate') }}">Intermediate Path</a></li>
+                        <li><a href="{{ url_for('cyber.learning_path', path_slug='advanced') }}">Advanced Path</a></li>
+                        <li><a href="{{ url_for('cyber.practice_zone') }}">Practice Zone</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="{{ url_for('home') }}">Home</a></li>
+                        <li><a href="{{ url_for('home') }}#categories">Categories</a></li>
+                        <li><a href="{{ url_for('home') }}#tracks">Learning Tracks</a></li>
+                        <li><a href="{{ url_for('home') }}#daily-brief">Awareness Lab</a></li>
+                        <li><a href="{{ url_for('about') }}">About CyberLearn</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Student Portal</h4>
+                    <ul>
+                        <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                        <li><a href="{{ url_for('student_courses') }}">Courses Catalog</a></li>
+                        <li><a href="{{ url_for('lessons') }}">Cyber Safety Lessons</a></li>
+                        <li><a href="{{ url_for('study_materials') }}">Study Materials</a></li>
+                        <li><a href="{{ url_for('quiz_arena') }}">Cyber Quiz Arena</a></li>
+                        <li><a href="{{ url_for('phishing_challenge') }}">Phishing Challenge</a></li>
+                        <li><a href="{{ url_for('learning_report') }}">Smart Learning Report</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Account</h4>
+                    <ul>
+                        <li><a href="{{ url_for('profile') }}">Student Profile</a></li>
+                        {% if not current_user.is_authenticated %}
+                        <li><a href="{{ url_for('login') }}">Student Login</a></li>
+                        <li><a href="{{ url_for('register') }}">Create Account</a></li>
+                        {% endif %}
+                        <li><a href="{{ url_for('admin.login') }}">Admin Portal</a></li>
+                        <li><a href="{{ url_for('home') }}#faq">FAQ</a></li>
+                        <li><a href="{{ url_for('home') }}#contact">Support &amp; Contact</a></li>
+                    </ul>
+                </div>
             </div>
-            <div class="footer-links" aria-label="Footer navigation">
-                <a href="{{ url_for('home') }}">Home</a>
-                <a href="{{ url_for('home') }}#tracks">Tracks</a>
-                <a href="{{ url_for('home') }}#daily-brief">Awareness Lab</a>
-                <a href="{{ url_for('about') }}">How It Works</a>
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('lessons') }}">Lessons</a>
-                <a href="{{ url_for('quiz_arena') }}">Quiz Arena</a>
-                <a href="{{ url_for('phishing_challenge') }}">Phishing Challenge</a>
-                <a href="{{ url_for('learning_report') }}">Learning Report</a>
-                <a href="{{ url_for('profile') }}">Profile</a>
-                {% if not current_user.is_authenticated %}
-                <a href="{{ url_for('login') }}">Login</a>
-                <a href="{{ url_for('register') }}">Register</a>
-                {% endif %}
-            </div>
+
             <div class="footer-meta">
-                <p>All labs use safe, fictional scenarios for educational practice only.</p>
-                <p class="footer-stack">Built with Flask &bull; PostgreSQL (Neon) &bull; Vercel</p>
+                <p>&copy; 2026 CYBERLEARN &mdash; Learn Smart. Stay Safe. Be Cyber Aware. All training scenarios use safe, fictional examples strictly for educational awareness.</p>
+                <p class="footer-stack">Powered by Flask &bull; PostgreSQL (Neon) &bull; CyberLearn EdTech</p>
             </div>
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/main.js', v='8.0') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js', v='10.0') }}"></script>
 </body>
 </html>

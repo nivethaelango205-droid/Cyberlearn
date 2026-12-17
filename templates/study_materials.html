@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Study Materials | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="page-header-row">
+        <div>
+            <span class="section-kicker">STUDY LIBRARY &amp; BEGINNER MODULES</span>
+            <h1 class="page-title">Cybersecurity Study Materials</h1>
+            <p class="section-subtitle">
+                Start from scratch with our structured Beginner Study Materials or download instructor-curated cheat sheets and checklists saved in Neon PostgreSQL.
+            </p>
+        </div>
+
+        <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+            <a href="{{ url_for('student_courses') }}" class="btn btn-secondary btn-sm">View Courses</a>
+            <a href="{{ url_for('lessons') }}" class="btn btn-primary btn-sm">Open Lessons &rarr;</a>
+        </div>
+    </div>
+
+    <div class="hub-controls-bar" style="margin-bottom: 1.5rem;">
+        <form method="GET" action="{{ url_for('study_materials') }}" style="display:flex; gap:0.65rem; flex-wrap:wrap; width:100%;">
+            <input
+                type="search"
+                name="q"
+                value="{{ search_q }}"
+                class="form-input"
+                placeholder="Search beginner topics, networking, safety guides..."
+                style="flex:1; min-width:220px;"
+            >
+            <select name="module" class="form-input" style="width:auto;">
+                <option value="">All Beginner Modules</option>
+                {% for tab in beginner_module_tabs %}
+                <option value="{{ tab.module_number }}" {% if selected_module == (tab.module_number | string) %}selected{% endif %}>
+                    Module {{ tab.module_number }}: {{ tab.module_title }}
+                </option>
+                {% endfor %}
+            </select>
+            <select name="course_id" class="form-input" style="width:auto;">
+                <option value="">All Courses</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if selected_course_id == (c.id | string) %}selected{% endif %}>{{ c.title }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            {% if search_q or selected_course_id or selected_module %}
+                <a href="{{ url_for('study_materials') }}" class="btn btn-secondary btn-sm">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- NEW: Beginner Study Materials Section (4 Modules, 18 Topics)        -->
+    <!-- =================================================================== -->
+    <div class="beginner-materials-section" id="beginner-study-materials">
+        <div class="beginner-hero-banner">
+            <div>
+                <span class="section-kicker">NEW &middot; BEGINNER STUDY MATERIALS</span>
+                <h2 style="margin:0.25rem 0 0.35rem; font-size:1.45rem; color:var(--text-primary);">
+                    Foundational Cybersecurity &amp; Networking Guides
+                </h2>
+                <p style="margin:0; color:var(--text-secondary); max-width:680px; font-size:0.94rem;">
+                    Clear, jargon-free study notes covering how the Internet works, core cybersecurity concepts, everyday digital safety, and networking basics.
+                </p>
+            </div>
+            <div class="beginner-hero-stats">
+                <span class="beginner-stat-pill">{{ beginner_module_tabs | length }} Modules</span>
+                <span class="beginner-stat-pill">{{ beginner_total }} Topics</span>
+                <span class="beginner-stat-pill">Beginner Friendly</span>
+            </div>
+        </div>
+
+        {% if beginner_module_tabs %}
+        <div class="beginner-module-tabs" role="navigation" aria-label="Filter by Beginner Module">
+            <a
+                href="{{ url_for('study_materials', q=search_q, course_id=selected_course_id) }}#beginner-study-materials"
+                class="beginner-tab-pill {% if not selected_module %}is-active{% endif %}"
+            >
+                All Modules
+            </a>
+            {% for tab in beginner_module_tabs %}
+            <a
+                href="{{ url_for('study_materials', module=tab.module_number, q=search_q, course_id=selected_course_id) }}#beginner-study-materials"
+                class="beginner-tab-pill {% if selected_module == (tab.module_number | string) %}is-active{% endif %}"
+            >
+                Module {{ tab.module_number }}: {{ tab.module_title }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if beginner_modules %}
+            {% for mod in beginner_modules %}
+            <div class="beginner-module-block">
+                <div class="beginner-module-header">
+                    <div>
+                        <span class="beginner-module-badge">Module {{ mod.module_number }}</span>
+                        <h3 class="beginner-module-title">{{ mod.module_title }}</h3>
+                    </div>
+                    <span class="status-pill status-pending">{{ mod.topics | length }} Topics</span>
+                </div>
+
+                <div class="beginner-topics-grid">
+                    {% for topic in mod.topics %}
+                    <article class="beginner-topic-card">
+                        <div>
+                            <div class="beginner-topic-meta">
+                                <span class="topic-chip">{{ topic.difficulty }}</span>
+                                <span class="lesson-meta-time">{{ topic.estimated_minutes }} min read</span>
+                            </div>
+                            <h4 class="beginner-topic-title">{{ topic.topic_order }}. {{ topic.title }}</h4>
+                            <p class="beginner-topic-summary">{{ topic.summary }}</p>
+                        </div>
+
+                        {% set concepts = topic.get_key_concepts() %}
+                        {% if concepts %}
+                        <ul class="beginner-topic-concepts">
+                            {% for pt in concepts[:2] %}
+                            <li>{{ pt }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+
+                        <div class="lesson-card-actions">
+                            <a href="{{ url_for('beginner_study_material_detail', slug=topic.slug) }}" class="btn btn-primary btn-sm">
+                                Read Study Guide &rarr;
+                            </a>
+                            <a href="{{ url_for('download_beginner_study_material', material_id=topic.id) }}" class="btn btn-secondary btn-sm">
+                                Download &darr;
+                            </a>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="panel-card">
+            <p class="empty-state">No beginner study materials matched your search or module filter.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- EXISTING: Reference Guides & Cheat Sheets                           -->
+    <!-- =================================================================== -->
+    <div style="margin-top: 2rem;">
+        <div class="beginner-module-header">
+            <div>
+                <span class="beginner-module-badge">COURSE COMPANION GUIDES</span>
+                <h2 class="beginner-module-title">Reference Guides &amp; Cheat Sheets</h2>
+            </div>
+            <span class="status-pill status-pending">{{ materials | length }} Guides</span>
+        </div>
+
+        {% if materials %}
+        <div class="lessons-grid">
+            {% for mat in materials %}
+            <article class="lesson-card">
+                <div class="course-thumb">
+                    <span class="topic-chip">{{ mat.material_type }}</span>
+                    {% if mat.course %}
+                    <span class="status-pill status-pending">{{ mat.course.title }}</span>
+                    {% endif %}
+                </div>
+
+                <h3 class="lesson-card-title">{{ mat.title }}</h3>
+                <p class="lesson-card-desc">{{ mat.description }}</p>
+
+                {% if mat.content_text %}
+                <pre style="white-space:pre-wrap; font-family:var(--font-mono); font-size:0.78rem; color:var(--text-secondary); background:rgba(11,11,18,0.55); border:1px solid var(--border-subtle); border-radius:10px; padding:0.75rem; margin-bottom:0.9rem;">{{ mat.content_text }}</pre>
+                {% endif %}
+
+                <div class="lesson-card-actions">
+                    <a href="{{ url_for('download_study_material', material_id=mat.id) }}" class="btn btn-primary btn-sm">
+                        Download Guide &darr;
+                    </a>
+                    {% if mat.lesson %}
+                    <a href="{{ url_for('lesson_detail', lesson_id=mat.lesson.id) }}" class="btn btn-secondary btn-sm">
+                        Open Linked Lesson
+                    </a>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="panel-card">
+            <p class="empty-state">No reference cheat sheets matched your filter.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

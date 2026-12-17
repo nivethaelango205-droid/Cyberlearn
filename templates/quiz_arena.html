@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Cyber Quiz Arena | CyberLearn{% endblock %}
+{% block title %}Cyber Quiz Arena | CYBERLEARN{% endblock %}
 
 {% block content %}
 <section class="section container">
@@ -33,7 +33,7 @@
     <div class="lessons-grid">
         {% for item in quiz_cards %}
         <article class="lesson-card">
-            <div class="lesson-card-top">
+            <div class="course-thumb">
                 <span class="topic-chip">{{ item.lesson.topic }}</span>
                 <span class="status-pill status-pending">{{ item.question_count }} Questions</span>
             </div>
@@ -69,6 +69,40 @@
         <p class="empty-state">
             No quiz questions found yet. Run <code>python init_db.py</code> and <code>python seed_db.py</code>.
         </p>
+    </div>
+    {% endif %}
+
+    {% if custom_quiz_cards %}
+    <div class="history-section" style="margin-top: 2rem;">
+        <h2 class="section-title">Custom Assessments &amp; Topic Quizzes</h2>
+        <div class="lessons-grid">
+            {% for item in custom_quiz_cards %}
+            <article class="lesson-card">
+                <div class="course-thumb">
+                    <span class="topic-chip">{{ item.quiz.topic }}</span>
+                    <span class="status-pill status-pending">{{ item.question_count }} Questions</span>
+                </div>
+                <h2 class="lesson-card-title">{{ item.quiz.title }}</h2>
+                <p class="lesson-card-desc">{{ item.quiz.instructions }}</p>
+                <div class="quiz-meta-row mono">
+                    <span>Attempts: {{ item.attempt_count }}</span>
+                    <span>
+                        Best:
+                        {% if item.best_pct is not none %}
+                            <strong class="text-safe">{{ item.best_pct }}%</strong>
+                        {% else %}
+                            &mdash;
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="lesson-card-actions">
+                    <a href="{{ url_for('take_custom_quiz', quiz_id=item.quiz.id) }}" class="btn btn-primary btn-sm">
+                        {% if item.attempt_count > 0 %}Retake Quiz{% else %}Start Quiz{% endif %} &rarr;
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
     </div>
     {% endif %}
 

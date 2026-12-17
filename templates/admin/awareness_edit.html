@@ -1,0 +1,78 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit Awareness Scenario | CYBERLEARN Admin{% endblock %}
+{% block topbar_title %}Edit Awareness Scenario{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <a href="{{ url_for('admin.awareness_lab') }}" class="btn btn-secondary btn-sm">&larr; Back to Awareness Lab</a>
+</div>
+
+<section class="admin-panel" style="max-width:780px;">
+    <h1 style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:1rem;">Edit Fictional Awareness Scenario</h1>
+    <form method="POST" action="{{ url_for('admin.edit_awareness_activity', activity_id=activity.id) }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label class="form-label">Scenario Title</label>
+            <input type="text" name="title" value="{{ activity.title }}" class="form-input" required>
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-group">
+                <label class="form-label">Activity Type</label>
+                <select name="activity_type" class="form-input">
+                    <option value="phishing_example" {% if activity.activity_type == 'phishing_example' %}selected{% endif %}>Phishing Example</option>
+                    <option value="safety_scenario" {% if activity.activity_type == 'safety_scenario' %}selected{% endif %}>Cyber Safety Scenario</option>
+                    <option value="awareness_challenge" {% if activity.activity_type == 'awareness_challenge' %}selected{% endif %}>Awareness Challenge</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Channel</label>
+                <input type="text" name="channel" value="{{ activity.channel }}" class="form-input" required>
+            </div>
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-group">
+                <label class="form-label">Fictional Sender</label>
+                <input type="text" name="sender_label" value="{{ activity.sender_label }}" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Subject Line</label>
+                <input type="text" name="subject_line" value="{{ activity.subject_line }}" class="form-input" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Message Body</label>
+            <textarea name="message_body" class="form-input" rows="4" required>{{ activity.message_body }}</textarea>
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-group">
+                <label class="form-label">Expected Classification</label>
+                <select name="expected_verdict" class="form-input">
+                    <option value="suspicious" {% if activity.is_suspicious %}selected{% endif %}>Suspicious</option>
+                    <option value="legitimate" {% if not activity.is_suspicious %}selected{% endif %}>Legitimate</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Warning Clues (one per line)</label>
+                <textarea name="warning_signs" class="form-input" rows="3">{{ activity.warning_signs | join('\n') }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Learning Explanation</label>
+            <textarea name="explanation" class="form-input" rows="3" required>{{ activity.explanation }}</textarea>
+        </div>
+
+        <label class="checkbox-row" style="margin-bottom:0.75rem;">
+            <input type="checkbox" name="is_published" value="1" {% if activity.is_published %}checked{% endif %}>
+            <span>Published live to students</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary">Save Scenario Changes</button>
+    </form>
+</section>
+{% endblock %}

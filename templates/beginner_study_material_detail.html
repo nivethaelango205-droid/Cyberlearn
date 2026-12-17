@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}{{ material.title }} | Beginner Study Materials | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="page-header-row" style="margin-bottom: 1.5rem;">
+        <div>
+            <span class="section-kicker">MODULE {{ material.module_number }} &middot; {{ material.module_title | upper }}</span>
+            <h1 class="page-title">{{ material.title }}</h1>
+            <p class="section-subtitle">{{ material.summary }}</p>
+        </div>
+
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+            <a href="{{ url_for('study_materials', module=material.module_number) }}#beginner-study-materials" class="btn btn-secondary btn-sm">
+                &larr; All Module {{ material.module_number }} Topics
+            </a>
+            <a href="{{ url_for('download_beginner_study_material', material_id=material.id) }}" class="btn btn-primary btn-sm">
+                Download Guide &darr;
+            </a>
+        </div>
+    </div>
+
+    <div class="beginner-reader-grid">
+        <article class="beginner-reader-card">
+            <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap; margin-bottom:1.25rem;">
+                <span class="topic-chip">{{ material.difficulty }}</span>
+                <span class="status-pill status-pending">Topic {{ material.topic_order }}</span>
+                <span class="lesson-meta-time">{{ material.estimated_minutes }} min read</span>
+            </div>
+
+            <div class="beginner-prose">
+                {% for paragraph in material.content_body.split('\n\n') %}
+                    {% if paragraph.strip() %}
+                        <p>{{ paragraph.strip() }}</p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if key_concepts %}
+            <div style="margin-top:1.4rem;">
+                <h2 style="font-size:1.05rem; color:var(--text-primary); margin-bottom:0.7rem;">Key Takeaways</h2>
+                <ul class="beginner-topic-concepts" style="padding:1rem 1.15rem; gap:0.55rem;">
+                    {% for concept in key_concepts %}
+                    <li style="font-size:0.92rem;">{{ concept }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="beginner-callout-grid">
+                {% if material.real_world_example %}
+                <div class="beginner-callout-card">
+                    <h3>Real-World Analogy</h3>
+                    <p>{{ material.real_world_example }}</p>
+                </div>
+                {% endif %}
+
+                {% if material.safety_tip %}
+                <div class="beginner-callout-card">
+                    <h3>Practical Safety Tip</h3>
+                    <p>{{ material.safety_tip }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-top:1.75rem; padding-top:1.25rem; border-top:1px solid var(--border-subtle);">
+                {% if prev_item %}
+                <a href="{{ url_for('beginner_study_material_detail', slug=prev_item.slug) }}" class="btn btn-secondary btn-sm">
+                    &larr; {{ prev_item.title }}
+                </a>
+                {% else %}
+                <span></span>
+                {% endif %}
+
+                {% if next_item %}
+                <a href="{{ url_for('beginner_study_material_detail', slug=next_item.slug) }}" class="btn btn-primary btn-sm">
+                    {{ next_item.title }} &rarr;
+                </a>
+                {% endif %}
+            </div>
+        </article>
+
+        <aside class="panel-card">
+            <span class="beginner-module-badge">Module {{ material.module_number }}</span>
+            <h2 style="font-size:1.02rem; margin:0 0 0.9rem; color:var(--text-primary);">{{ material.module_title }}</h2>
+
+            <ul class="beginner-sidebar-list">
+                {% for item in same_module_items %}
+                <li>
+                    <a
+                        href="{{ url_for('beginner_study_material_detail', slug=item.slug) }}"
+                        class="beginner-sidebar-link {% if item.id == material.id %}is-active{% endif %}"
+                    >
+                        {{ item.topic_order }}. {{ item.title }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div style="margin-top:1.15rem; padding-top:1rem; border-top:1px solid var(--border-subtle);">
+                <a href="{{ url_for('study_materials') }}" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center;">
+                    Browse All Study Materials
+                </a>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

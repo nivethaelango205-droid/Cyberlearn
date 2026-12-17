@@ -1,0 +1,63 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit Course | CYBERLEARN Admin{% endblock %}
+{% block topbar_title %}Edit Course: {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <a href="{{ url_for('admin.courses_list') }}" class="btn btn-secondary btn-sm">&larr; Back to Courses</a>
+</div>
+
+<section class="admin-panel" style="max-width:760px;">
+    <h1 style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:1rem;">Edit Course Details</h1>
+    <form method="POST" action="{{ url_for('admin.edit_course', course_id=course.id) }}" enctype="multipart/form-data" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label class="form-label" for="editCourseTitle">Course Title</label>
+            <input type="text" id="editCourseTitle" name="title" value="{{ course.title }}" class="form-input" required>
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-group">
+                <label class="form-label" for="editCourseCategory">Category</label>
+                <select id="editCourseCategory" name="category" class="form-input">
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if course.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="editCourseLevel">Difficulty Level</label>
+                <select id="editCourseLevel" name="level" class="form-input">
+                    {% for lv in levels %}
+                    <option value="{{ lv }}" {% if course.level == lv %}selected{% endif %}>{{ lv }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="editCourseDesc">Course Description</label>
+            <textarea id="editCourseDesc" name="description" class="form-input" rows="4" required>{{ course.description }}</textarea>
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-group">
+                <label class="form-label" for="editThumbUrl">Thumbnail URL</label>
+                <input type="text" id="editThumbUrl" name="thumbnail_url" value="{{ course.thumbnail_url }}" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="editThumbFile">Upload New Thumbnail (Optional)</label>
+                <input type="file" id="editThumbFile" name="thumbnail_file" class="form-input" accept=".png,.jpg,.jpeg,.webp,.svg">
+            </div>
+        </div>
+
+        <label class="checkbox-row" style="margin-bottom:0.75rem;">
+            <input type="checkbox" name="is_published" value="1" {% if course.is_published %}checked{% endif %}>
+            <span>Published to students</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary">Save Course Changes</button>
+    </form>
+</section>
+{% endblock %}

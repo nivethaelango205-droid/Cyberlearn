@@ -1,0 +1,153 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ quiz.title }} | Quiz Manager{% endblock %}
+{% block topbar_title %}Manage Quiz: {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <a href="{{ url_for('admin.quizzes_list') }}" class="btn btn-secondary btn-sm">&larr; Back to Quizzes</a>
+    <span class="status-pill {% if quiz.is_published %}status-done{% else %}status-pending{% endif %}">
+        {{ "Published" if quiz.is_published else "Unpublished Draft" }}
+    </span>
+</div>
+
+<div class="admin-grid-2">
+    <!-- Quiz Settings & Instructions -->
+    <section class="admin-panel">
+        <h2 style="font-size:1.15rem; margin-bottom:0.85rem;">Quiz Settings &amp; Instructions</h2>
+        <form method="POST" action="{{ url_for('admin.quiz_detail', quiz_id=quiz.id) }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label class="form-label" for="qzTitle">Title</label>
+                <input type="text" id="qzTitle" name="title" value="{{ quiz.title }}" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="qzTopic">Topic</label>
+                <input type="text" id="qzTopic" name="topic" value="{{ quiz.topic }}" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="qzInstr">Quiz Instructions</label>
+                <textarea id="qzInstr" name="instructions" class="form-input" rows="3">{{ quiz.instructions }}</textarea>
+            </div>
+            <label class="checkbox-row" style="margin-bottom:0.6rem;">
+                <input type="checkbox" name="is_published" value="1" {% if quiz.is_published %}checked{% endif %}>
+                <span>Published to students</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">Save Quiz Settings</button>
+        </form>
+    </section>
+
+    <!-- Add 4-Option MCQ Form -->
+    <section class="admin-panel">
+        <span class="section-kicker" style="color:#00D9FF;">ADD QUESTION</span>
+        <h2 style="font-size:1.15rem; margin-bottom:0.85rem;">New Multiple-Choice Question</h2>
+        <form method="POST" action="{{ url_for('admin.add_quiz_question', quiz_id=quiz.id) }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label class="form-label" for="qPrompt">Question Text</label>
+                <textarea id="qPrompt" name="question" class="form-input" rows="2" required></textarea>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group"><label class="form-label">Option A</label><input type="text" name="option_a" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Option B</label><input type="text" name="option_b" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Option C</label><input type="text" name="option_c" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Option D</label><input type="text" name="option_d" class="form-input" required></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Correct Answer</label>
+                    <select name="correct_answer" class="form-input" required>
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Explanation (shown after submit)</label>
+                    <input type="text" name="explanation" class="form-input" placeholder="Why this option is right..." required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">+ Add Question</button>
+        </form>
+    </section>
+</div>
+
+<!-- Existing Question Bank -->
+<section class="admin-panel">
+    <h2 style="font-size:1.15rem; margin-bottom:0.9rem;">Question Bank ({{ questions | length }})</h2>
+    {% if questions %}
+        {% for q in questions %}
+        <article class="panel-card" style="margin-bottom:0.9rem;">
+            <form method="POST" action="{{ url_for('admin.edit_quiz_question', question_id=q.id) }}" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="admin-toolbar" style="margin-bottom:0.5rem;">
+                    <span class="topic-chip">Question {{ loop.index }} &bull; Correct: {{ q.correct_answer }}</span>
+                    <button
+                        type="submit"
+                        form="delQForm{{ q.id }}"
+                        class="btn-danger-outline"
+                    >Delete Question</button>
+                </div>
+                <div class="form-group">
+                    <input type="text" name="question" value="{{ q.question }}" class="form-input" required>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group"><label class="form-label">A</label><input type="text" name="option_a" value="{{ q.option_a }}" class="form-input" required></div>
+                    <div class="form-group"><label class="form-label">B</label><input type="text" name="option_b" value="{{ q.option_b }}" class="form-input" required></div>
+                    <div class="form-group"><label class="form-label">C</label><input type="text" name="option_c" value="{{ q.option_c }}" class="form-input" required></div>
+                    <div class="form-group"><label class="form-label">D</label><input type="text" name="option_d" value="{{ q.option_d }}" class="form-input" required></div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Correct Answer</label>
+                        <select name="correct_answer" class="form-input">
+                            {% for ch in ['A', 'B', 'C', 'D'] %}
+                            <option value="{{ ch }}" {% if q.correct_answer == ch %}selected{% endif %}>{{ ch }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Explanation</label>
+                        <input type="text" name="explanation" value="{{ q.explanation }}" class="form-input" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Update Question</button>
+            </form>
+            <form
+                id="delQForm{{ q.id }}"
+                method="POST"
+                action="{{ url_for('admin.delete_quiz_question', question_id=q.id) }}"
+                data-confirm="Delete Question #{{ loop.index }} from this quiz?"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            </form>
+        </article>
+        {% endfor %}
+    {% else %}
+        <p class="empty-state">No questions added to this quiz yet.</p>
+    {% endif %}
+</section>
+
+<section class="admin-panel">
+    <h2 style="font-size:1.15rem; margin-bottom:0.85rem;">Student Results for This Quiz ({{ results | length }})</h2>
+    {% if results %}
+    <div class="table-wrap">
+        <table class="cyber-table">
+            <thead><tr><th>Student</th><th>Score</th><th>%</th><th>Date (UTC)</th></tr></thead>
+            <tbody>
+                {% for att, st in results %}
+                <tr>
+                    <td>{{ st.full_name }}</td>
+                    <td class="mono">{{ att.score }}/{{ att.total_questions }}</td>
+                    <td class="mono" style="color:#00D9FF;">{{ att.percentage }}%</td>
+                    <td class="mono" style="font-size:0.8rem;">{{ att.attempted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No students have submitted this quiz yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

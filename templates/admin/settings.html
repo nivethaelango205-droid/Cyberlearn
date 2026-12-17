@@ -1,0 +1,103 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Settings | CYBERLEARN Admin{% endblock %}
+{% block topbar_title %}Admin Settings &amp; Security{% endblock %}
+
+{% block content %}
+<div class="admin-grid-2">
+    <!-- Admin Profile -->
+    <section class="admin-panel">
+        <span class="section-kicker" style="color:#00D9FF;">ADMINISTRATOR PROFILE</span>
+        <h2 style="font-size:1.2rem; margin-bottom:0.9rem;">Admin Identity</h2>
+
+        <form method="POST" action="{{ url_for('admin.settings') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="profile">
+
+            <div class="form-group">
+                <label class="form-label">Administrator Email (Locked)</label>
+                <input type="email" value="{{ admin.email }}" class="form-input" readonly>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="adminFullName">Full Name</label>
+                <input type="text" id="adminFullName" name="full_name" value="{{ admin.full_name }}" class="form-input" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Update Admin Profile</button>
+        </form>
+    </section>
+
+    <!-- Change Admin Password -->
+    <section class="admin-panel">
+        <span class="section-kicker" style="color:#A78BFA;">SECURITY CREDENTIALS</span>
+        <h2 style="font-size:1.2rem; margin-bottom:0.9rem;">Change Admin Password</h2>
+
+        <form method="POST" action="{{ url_for('admin.settings') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="password">
+
+            <div class="form-group">
+                <label class="form-label" for="curPw">Current Password</label>
+                <input type="password" id="curPw" name="current_password" class="form-input" required>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label" for="newPw">New Password (10+ chars)</label>
+                    <input type="password" id="newPw" name="new_password" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confPw">Confirm New Password</label>
+                    <input type="password" id="confPw" name="confirm_password" class="form-input" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">Rotate Admin Password</button>
+        </form>
+    </section>
+</div>
+
+<div class="admin-grid-2">
+    <!-- Website Information -->
+    <section class="admin-panel">
+        <span class="section-kicker" style="color:#00D9FF;">PLATFORM METADATA</span>
+        <h2 style="font-size:1.2rem; margin-bottom:0.9rem;">Website Information</h2>
+
+        <form method="POST" action="{{ url_for('admin.settings') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="website">
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label" for="siteName">Platform Name</label>
+                    <input type="text" id="siteName" name="site_name" value="{{ site_rec.site_name }}" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="supportEmail">Support Contact Email</label>
+                    <input type="email" id="supportEmail" name="support_email" value="{{ site_rec.support_email }}" class="form-input" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="siteTagline">Tagline</label>
+                <input type="text" id="siteTagline" name="tagline" value="{{ site_rec.tagline }}" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="siteBanner">Announcement Banner (Optional)</label>
+                <input type="text" id="siteBanner" name="announcement_banner" value="{{ site_rec.announcement_banner }}" class="form-input" placeholder="e.g. New Module Released!">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Website Settings</button>
+        </form>
+    </section>
+
+    <!-- Admin Session & Sign Out -->
+    <section class="admin-panel">
+        <span class="section-kicker" style="color:#F472B6;">SESSION CONTROL</span>
+        <h2 style="font-size:1.2rem; margin-bottom:0.9rem;">Active Admin Session</h2>
+        <dl class="profile-details-list" style="margin-bottom:1.25rem;">
+            <div class="profile-detail-row"><dt>Role</dt><dd class="mono">{{ admin.role }}</dd></div>
+            <div class="profile-detail-row"><dt>Last Login</dt><dd class="mono">{{ admin.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if admin.last_login_at else 'Current Session' }}</dd></div>
+            <div class="profile-detail-row"><dt>Protection</dt><dd><span class="status-pill status-done">CSRF + Strong Session Protection</span></dd></div>
+        </dl>
+        <form method="POST" action="{{ url_for('admin.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-danger-outline" style="padding:0.65rem 1.25rem;">End Admin Session &amp; Logout &rarr;</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

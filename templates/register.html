@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Student Registration | CyberLearn{% endblock %}
+{% block title %}Student Registration | CYBERLEARN{% endblock %}
 
 {% block content %}
 <section class="auth-split-section container page-transition-target">
@@ -9,13 +9,12 @@
         <aside class="auth-visual-panel" aria-label="CyberLearn academy network visual">
             <img
                 src="{{ url_for('static', filename='images/register-cyber-tunnel.svg') }}"
-                alt="CyberLearn futuristic blue digital network tunnel"
+                alt="CYBERLEARN futuristic violet digital network tunnel"
                 class="auth-visual-bg"
                 loading="eager"
             >
             <div class="auth-visual-overlay" aria-hidden="true"></div>
 
-            <!-- Subtle Moving Particles -->
             <div class="cyber-particles" aria-hidden="true">
                 <span class="particle p1"></span>
                 <span class="particle p2"></span>
@@ -25,15 +24,14 @@
                 <span class="particle p6"></span>
             </div>
 
-            <!-- Gentle Floating Security Badges -->
             <div class="floating-icon-chip chip-lock" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>8 Guided Labs</span>
+                <span>PostgreSQL Auth</span>
             </div>
 
             <div class="floating-icon-chip chip-key" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                <span>Smart Analytics</span>
+                <span>Werkzeug Scrypt</span>
             </div>
 
             <div class="auth-visual-content">
@@ -45,12 +43,11 @@
                         </svg>
                     </span>
                     <div>
-                        <span class="brand-text">Cyber<span class="brand-accent">Learn</span></span>
+                        <span class="brand-text">CYBER<span class="brand-accent">LEARN</span></span>
                         <p class="visual-tagline">Learn Smart. Stay Safe. Be Cyber Aware.</p>
                     </div>
                 </div>
 
-                <!-- Slow Floating Security Node Emblem -->
                 <div class="floating-shield-emblem" aria-hidden="true">
                     <svg class="circuit-svg-pulse" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -59,24 +56,24 @@
                 </div>
 
                 <div class="visual-copy-box">
-                    <span class="section-kicker">NEW STUDENT ACCESS</span>
+                    <span class="section-kicker">STUDENT REGISTRATION</span>
                     <h2 class="visual-heading">Build Real-World Cyber Instincts Safely</h2>
                     <p class="visual-subtext">
-                        Join CyberLearn to unlock interactive cybersecurity lessons, Phishing Detective labs, topic quizzes, and your Smart Learning Report.
+                        Create your CyberLearn student account stored securely in Neon PostgreSQL to track progress, save scores, and unlock all guided labs.
                     </p>
                 </div>
             </div>
         </aside>
 
-        <!-- Right Side: Glassmorphism Registration Card -->
+        <!-- Right Side: Registration Card -->
         <div class="auth-card auth-card-wide auth-card-animated">
             <div class="auth-header">
-                <span class="section-kicker">NEW STUDENT ACCESS</span>
+                <span class="section-kicker">SIGN UP</span>
                 <h1 class="auth-title">
-                    Create Your <span class="gradient-text gradient-text-animated">CyberLearn</span> Account
+                    Create Your <span class="gradient-text">CYBERLEARN</span> Account
                 </h1>
                 <p class="auth-subtitle">
-                    Register your student profile to unlock the dashboard, lessons, quizzes, and phishing challenges.
+                    Sign up with your name, email address, and password to activate your CyberLearn account.
                 </p>
             </div>
 
@@ -119,9 +116,9 @@
                     {% endif %}
                 </div>
 
-                <!-- College Name -->
+                <!-- Optional Academic Profile Fields -->
                 <div class="form-group">
-                    <label for="college_name" class="form-label">College Name</label>
+                    <label for="college_name" class="form-label">College Name <span class="text-muted">(optional)</span></label>
                     <input
                         type="text"
                         id="college_name"
@@ -130,17 +127,15 @@
                         value="{{ form_data.college_name | default('') }}"
                         placeholder="e.g., Nova Institute of Technology"
                         autocomplete="organization"
-                        required
                     >
                     {% if errors.college_name %}
                         <p class="field-error" role="alert">{{ errors.college_name }}</p>
                     {% endif %}
                 </div>
 
-                <!-- Department & Year of Study -->
                 <div class="form-row-2">
                     <div class="form-group">
-                        <label for="department" class="form-label">Department</label>
+                        <label for="department" class="form-label">Department <span class="text-muted">(optional)</span></label>
                         <input
                             type="text"
                             id="department"
@@ -148,7 +143,6 @@
                             class="form-input {% if errors.department %}is-invalid{% endif %}"
                             value="{{ form_data.department | default('') }}"
                             placeholder="e.g., Computer Science"
-                            required
                         >
                         {% if errors.department %}
                             <p class="field-error" role="alert">{{ errors.department }}</p>
@@ -156,15 +150,14 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="year_of_study" class="form-label">Year of Study</label>
+                        <label for="year_of_study" class="form-label">Year of Study <span class="text-muted">(optional)</span></label>
                         <select
                             id="year_of_study"
                             name="year_of_study"
                             class="form-input form-select {% if errors.year_of_study %}is-invalid{% endif %}"
-                            required
                         >
-                            <option value="" disabled {% if not form_data.year_of_study %}selected{% endif %}>
-                                Select year
+                            <option value="" {% if not form_data.year_of_study %}selected{% endif %}>
+                                Select year (optional)
                             </option>
                             {% for option in year_options %}
                             <option value="{{ option }}" {% if form_data.year_of_study == option %}selected{% endif %}>
@@ -244,7 +237,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-full btn-cyber-glow">
-                    Register Student Account &rarr;
+                    Create Verified Account &rarr;
                 </button>
             </form>
 

@@ -1,0 +1,93 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Student Progress & Reports | CYBERLEARN Admin{% endblock %}
+{% block topbar_title %}Student Learning Analytics &amp; Reports{% endblock %}
+
+{% block content %}
+<section class="admin-panel">
+    <div class="admin-toolbar" style="margin-bottom:1.15rem;">
+        <div>
+            <span class="section-kicker" style="color:#00D9FF;">ANALYTICS ENGINE</span>
+            <h1 style="font-family:var(--font-display); font-size:1.45rem;">Student-Wise Progress Report</h1>
+        </div>
+        <div class="admin-action-row">
+            <form method="GET" action="{{ url_for('admin.reports') }}" class="admin-filter-form">
+                <input type="search" name="q" value="{{ search_q }}" class="form-input" placeholder="Search student name or email..." style="min-width:210px;">
+                <select name="filter" class="form-input" style="width:auto;">
+                    <option value="all" {% if perf_filter == 'all' %}selected{% endif %}>All Students</option>
+                    <option value="active" {% if perf_filter == 'active' %}selected{% endif %}>With Activity</option>
+                    <option value="high" {% if perf_filter == 'high' %}selected{% endif %}>Quiz Avg &ge; 80%</option>
+                    <option value="needs_support" {% if perf_filter == 'needs_support' %}selected{% endif %}>Needs Support (&lt; 70%)</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            </form>
+            <a href="{{ url_for('admin.export_reports_csv', q=search_q, filter=perf_filter) }}" class="btn btn-secondary btn-sm">Export CSV &darr;</a>
+        </div>
+    </div>
+
+    {% if report_rows %}
+    <div class="table-wrap">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Hub Progress (/{{ hub_total }})</th>
+                    <th>Domain Progress (/{{ domain_total }})</th>
+                    <th>Quiz Performance</th>
+                    <th>Recently Completed Lesson</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in report_rows %}
+                {% set st = r.student %}
+                <tr>
+                    <td>
+                        <strong>{{ st.full_name }}</strong>
+                        <div class="mono" style="font-size:0.78rem; color:#9BAAC4;">{{ st.email }}</div>
+                    </td>
+                    <td>
+                        <div class="mono" style="font-size:0.82rem; margin-bottom:0.25rem;">{{ r.hub_done }}/{{ hub_total }} ({{ r.hub_pct }}%)</div>
+                        <div class="admin-chart-track"><div class="admin-chart-fill" style="width: {{ r.hub_pct }}%;"></div></div>
+                    </td>
+                    <td>
+                        <div class="mono" style="font-size:0.82rem; margin-bottom:0.25rem;">{{ r.dom_done }}/{{ domain_total }} ({{ r.dom_pct }}%)</div>
+                        <div class="admin-chart-track"><div class="admin-chart-fill" style="width: {{ r.dom_pct }}%;"></div></div>
+                    </td>
+                    <td class="mono" style="color:#00D9FF;">
+                        {% if r.avg_quiz is not none %}{{ r.avg_quiz }}% ({{ r.quiz_count }}){% else %}No quizzes yet{% endif %}
+                    </td>
+                    <td>{{ r.latest_lesson }}</td>
+                    <td><a href="{{ url_for('admin.student_detail', student_id=st.id) }}" class="btn btn-secondary btn-sm">Inspect</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No student records matched this report filter.</p>
+    {% endif %}
+</section>
+
+<section class="admin-panel">
+    <h2 style="font-size:1.15rem; margin-bottom:0.85rem;">Recently Completed Lessons Across Platform</h2>
+    {% if recent_completions %}
+    <div class="table-wrap">
+        <table class="cyber-table">
+            <thead><tr><th>Student</th><th>Lesson Title</th><th>Topic</th><th>Completed (UTC)</th></tr></thead>
+            <tbody>
+                {% for prog, st, lesson in recent_completions %}
+                <tr>
+                    <td>{{ st.full_name }}</td>
+                    <td><strong>{{ lesson.title }}</strong></td>
+                    <td><span class="topic-chip">{{ lesson.topic }}</span></td>
+                    <td class="mono" style="font-size:0.8rem;">{{ prog.completed_at.strftime('%Y-%m-%d %H:%M') if prog.completed_at else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No lesson completions recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

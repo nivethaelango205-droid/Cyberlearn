@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Verifying Email | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section container" style="max-width: 620px;">
+    <div class="panel-card" style="text-align: center; padding: 2.25rem;">
+        <span class="section-kicker">SUPABASE AUTHENTICATION</span>
+        <h1 class="page-title" style="font-size: 1.9rem;">Completing Verification</h1>
+        <p class="section-subtitle" id="callbackStatusText" style="margin-bottom: 1.5rem;">
+            Validating your verification link with Supabase Authentication...
+        </p>
+
+        <form method="POST" action="{{ url_for('auth_callback_session') }}" id="callbackTokenForm" hidden>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="access_token" id="cbAccessToken" value="">
+            <input type="hidden" name="refresh_token" id="cbRefreshToken" value="">
+            <input type="hidden" name="type" id="cbFlowType" value="">
+        </form>
+
+        <div id="callbackFallbackActions" hidden style="display:flex; justify-content:center; gap:0.85rem; flex-wrap:wrap;">
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Go to Login &rarr;</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Back to Sign Up</a>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const statusText = document.getElementById("callbackStatusText");
+    const fallback = document.getElementById("callbackFallbackActions");
+    const rawHash = window.location.hash ? window.location.hash.substring(1) : "";
+    const params = new URLSearchParams(rawHash);
+    const errDesc = params.get("error_description") || params.get("error");
+    const accessToken = params.get("access_token");
+    const refreshToken = params.get("refresh_token") || "";
+    const flowType = (params.get("type") || "").toLowerCase();
+
+    if (errDesc) {
+        if (statusText) statusText.textContent = `Verification error: ${errDesc}`;
+        if (fallback) fallback.removeAttribute("hidden");
+        return;
+    }
+
+    if (flowType === "recovery" && accessToken) {
+        window.location.replace("{{ url_for('reset_password') }}" + window.location.hash);
+        return;
+    }
+
+    if (accessToken) {
+        document.getElementById("cbAccessToken").value = accessToken;
+        document.getElementById("cbRefreshToken").value = refreshToken;
+        document.getElementById("cbFlowType").value = flowType;
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", window.location.pathname);
+        }
+        document.getElementById("callbackTokenForm").submit();
+        return;
+    }
+
+    if (statusText) {
+        statusText.textContent = "No verification token was detected in this URL. If you already verified your email, sign in below.";
+    }
+    if (fallback) fallback.removeAttribute("hidden");
+});
+</script>
+{% endblock %}

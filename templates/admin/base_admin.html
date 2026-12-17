@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Control Center | CYBERLEARN{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='11.0') }}">
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <!-- Admin Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="Administrator navigation">
+            <div class="admin-brand-box">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </span>
+                <div>
+                    <div class="brand-text">CYBER<span class="brand-accent">LEARN</span></div>
+                    <span class="admin-brand-badge">Admin Portal</span>
+                </div>
+            </div>
+
+            <nav class="admin-nav-list">
+                <a href="{{ url_for('admin.dashboard') }}" class="admin-nav-link {% if active_nav == 'dashboard' %}is-active{% endif %}">Dashboard Overview</a>
+                <a href="{{ url_for('admin.students_list') }}" class="admin-nav-link {% if active_nav == 'students' %}is-active{% endif %}">Student Management</a>
+                <a href="{{ url_for('admin.courses_list') }}" class="admin-nav-link {% if active_nav == 'courses' %}is-active{% endif %}">Course Management</a>
+                <a href="{{ url_for('admin.lessons_list') }}" class="admin-nav-link {% if active_nav == 'lessons' %}is-active{% endif %}">Lesson Management</a>
+                <a href="{{ url_for('admin.materials_list') }}" class="admin-nav-link {% if active_nav == 'materials' %}is-active{% endif %}">Study Materials</a>
+                <a href="{{ url_for('admin.quizzes_list') }}" class="admin-nav-link {% if active_nav == 'quizzes' %}is-active{% endif %}">Quiz Management</a>
+                <a href="{{ url_for('admin.awareness_lab') }}" class="admin-nav-link {% if active_nav == 'awareness' %}is-active{% endif %}">Cyber Awareness Lab</a>
+                <a href="{{ url_for('admin.reports') }}" class="admin-nav-link {% if active_nav == 'reports' %}is-active{% endif %}">Progress &amp; Reports</a>
+                <a href="{{ url_for('admin.settings') }}" class="admin-nav-link {% if active_nav == 'settings' %}is-active{% endif %}">Admin Settings</a>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <a href="{{ url_for('home') }}" class="btn btn-secondary btn-sm btn-full">View Public Site</a>
+                <form method="POST" action="{{ url_for('admin.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-danger-outline" style="width:100%;">Logout Admin</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="admin-workspace-main">
+            <header class="admin-topbar">
+                <div class="admin-topbar-left">
+                    <button type="button" class="admin-menu-btn" id="adminMenuBtn" aria-label="Toggle admin menu">&#9776; Menu</button>
+                    <div class="admin-topbar-title">{% block topbar_title %}CyberLearn Admin Dashboard{% endblock %}</div>
+                </div>
+                <div class="admin-topbar-right">
+                    <span class="admin-role-pill">RBAC: {{ current_user.role | upper }}</span>
+                    <span class="mono" style="font-size:0.84rem; color:#C4C1D8;">{{ current_user.full_name }}</span>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack" style="margin:0;" aria-live="polite">
+                            {% for category, message in messages %}
+                                <div class="flash-alert flash-{{ category }}" role="alert">
+                                    <span class="flash-badge">{{ category | upper }}</span>
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Safe Confirmation Modal for Destructive Actions -->
+    <div class="cyber-modal-backdrop" id="adminConfirmBackdrop" hidden>
+        <div class="cyber-modal" role="dialog" aria-modal="true" aria-labelledby="adminConfirmTitle">
+            <div class="cyber-modal-head">
+                <h2 id="adminConfirmTitle" style="font-size:1.15rem;">Confirm Action</h2>
+                <button type="button" class="cyber-modal-close" id="adminConfirmClose" aria-label="Close modal">&times;</button>
+            </div>
+            <p id="adminConfirmMessage" style="color:var(--text-secondary); margin:0.85rem 0 1.25rem;"></p>
+            <div class="admin-action-row" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary btn-sm" id="adminConfirmCancel">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="adminConfirmProceed">Yes, Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const sidebar = document.getElementById("adminSidebar");
+        const menuBtn = document.getElementById("adminMenuBtn");
+        if (menuBtn && sidebar) {
+            menuBtn.addEventListener("click", () => sidebar.classList.toggle("is-open"));
+        }
+
+        const backdrop = document.getElementById("adminConfirmBackdrop");
+        const msgEl = document.getElementById("adminConfirmMessage");
+        const proceedBtn = document.getElementById("adminConfirmProceed");
+        const cancelBtn = document.getElementById("adminConfirmCancel");
+        const closeBtn = document.getElementById("adminConfirmClose");
+        let pendingForm = null;
+
+        document.querySelectorAll("form[data-confirm]").forEach((form) => {
+            form.addEventListener("submit", (e) => {
+                if (form.dataset.confirmed === "true") return;
+                e.preventDefault();
+                pendingForm = form;
+                if (msgEl) msgEl.textContent = form.getAttribute("data-confirm");
+                if (backdrop) backdrop.hidden = false;
+            });
+        });
+
+        const closeModal = () => {
+            if (backdrop) backdrop.hidden = true;
+            pendingForm = null;
+        };
+
+        if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+        if (closeBtn) closeBtn.addEventListener("click", closeModal);
+        if (proceedBtn) {
+            proceedBtn.addEventListener("click", () => {
+                if (!pendingForm) return;
+                pendingForm.dataset.confirmed = "true";
+                pendingForm.submit();
+            });
+        }
+    });
+    </script>
+</body>
+</html>

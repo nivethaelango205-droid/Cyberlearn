@@ -1,102 +1,148 @@
 {% extends "base.html" %}
 
-{% block title %}CyberLearn | Interactive Cybersecurity Academy{% endblock %}
+{% block title %}CYBERLEARN | Learn Smarter. Build Your Future.{% endblock %}
 
 {% block content %}
-<!-- ==================== HERO SECTION ==================== -->
-<section class="hero container">
-    <div class="hero-content reveal-on-scroll is-visible">
-        <div class="hero-badge">
-            <span class="badge-dot" aria-hidden="true"></span>
-            <span>INTERACTIVE CYBERSECURITY ACADEMY</span>
-        </div>
-
-        <h1 class="hero-title">
-            Defend the Digital Frontier with
-            <span class="gradient-text">Hands-On Missions</span>
-        </h1>
-
-        <p class="hero-subtitle">
-            Learn cybersecurity safely at your own pace with beginner-friendly guides and
-            100% fictional training labs. Practice spotting phishing emails, strengthening
-            passwords, and securing everyday web activity without any real-world risk.
-        </p>
-
-        <div class="hero-actions">
-            <a href="#tracks" class="btn btn-primary">
-                Explore Learning Tracks
-                <span aria-hidden="true">&rarr;</span>
-            </a>
-            <a href="#daily-brief" class="btn btn-secondary">
-                Try Quick Awareness Check
-            </a>
-        </div>
-
-        <!-- Key Platform Statistics -->
-        <div class="hero-metrics" aria-label="Platform highlights">
-            <div class="metric-item">
-                <span class="metric-value">4 Core Tracks</span>
-                <span class="metric-label">Structured Beginner Modules</span>
-            </div>
-            <div class="metric-divider" aria-hidden="true"></div>
-            <div class="metric-item">
-                <span class="metric-value">100% Fictional</span>
-                <span class="metric-label">Safe Practice Labs</span>
-            </div>
-            <div class="metric-divider" aria-hidden="true"></div>
-            <div class="metric-item">
-                <span class="metric-value">Beginner Friendly</span>
-                <span class="metric-label">Step-by-Step Guidance</span>
-            </div>
-        </div>
+<!-- ==================== 1. CINEMATIC HERO SECTION ==================== -->
+<section class="hero-surface hero-cinematic">
+    <!-- Subtle Animated Circuit & Drifting Particle Layer -->
+    <div class="hero-particles" aria-hidden="true">
+        <span class="h-particle p1"></span>
+        <span class="h-particle p2"></span>
+        <span class="h-particle p3"></span>
+        <span class="h-particle p4"></span>
+        <span class="h-particle p5"></span>
+        <span class="h-particle p6"></span>
+        <span class="hero-circuit-beam beam-1"></span>
+        <span class="hero-circuit-beam beam-2"></span>
     </div>
 
-    <!-- Futuristic Simulated Terminal Card (Safe Fictional Example) -->
-    <div class="hero-visual reveal-on-scroll is-visible">
-        <div class="terminal-card">
-            <div class="terminal-header">
-                <div class="terminal-dots" aria-hidden="true">
-                    <span class="dot dot-red"></span>
-                    <span class="dot dot-yellow"></span>
-                    <span class="dot dot-green"></span>
-                </div>
-                <span class="terminal-title">mission-control://fictional-lab-01</span>
-                <span class="terminal-tag">SIMULATION</span>
+    <div class="hero container">
+        <div class="hero-content hero-enter">
+            <div class="hero-badge">
+                <span class="badge-dot" aria-hidden="true"></span>
+                <span>INTERACTIVE CYBERSECURITY LEARNING PLATFORM</span>
             </div>
 
-            <div class="terminal-body">
-                <p class="term-line">
-                    <span class="term-prompt">$</span> scan --target fictional-novabank-mail.eml
-                </p>
-                <p class="term-line term-muted">
-                    [INFO] Inspecting sender domain &amp; embedded URL...
-                </p>
-                <div class="term-alert-box">
-                    <div class="alert-row">
-                        <span class="alert-label">Claimed Sender:</span>
-                        <span class="alert-value">NovaBank Security Team</span>
-                    </div>
-                    <div class="alert-row">
-                        <span class="alert-label">Actual Domain:</span>
-                        <span class="alert-value text-danger">novabank-verify-login.example</span>
-                    </div>
-                    <div class="alert-row">
-                        <span class="alert-label">Threat Signal:</span>
-                        <span class="alert-value text-blue">Lookalike Domain + Urgency Trap</span>
-                    </div>
-                </div>
-                <p class="term-line term-success">
-                    [PASS] Good catch! Always verify the domain before clicking.
-                </p>
+            <h1 class="hero-title">
+                Learn Smarter.
+                <span class="gradient-text hero-gradient-flow">Build Your Future.</span>
+            </h1>
 
-                <!-- Fictional Readiness Progress Bar -->
-                <div class="readiness-meter">
-                    <div class="readiness-header">
-                        <span>Cyber Readiness Preview</span>
-                        <span class="mono">72%</span>
+            <p class="hero-subtitle">
+                Explore technology, develop practical skills, and unlock your potential through an intelligent learning experience.
+                Master phishing defense, password safety, and everyday digital security in 100% fictional training labs.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{% if current_user.is_authenticated %}{{ url_for('dashboard') }}{% else %}{{ url_for('register') }}{% endif %}" class="btn btn-primary btn-cyber-glow">
+                    Get Started
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+                <a href="#tracks" class="btn btn-secondary">
+                    Explore Courses
+                </a>
+            </div>
+
+            <div class="hero-metrics" aria-label="Platform highlights">
+                <div class="metric-item">
+                    <span class="metric-value">{{ home_stats.courses_count }} Core Tracks</span>
+                    <span class="metric-label">Structured Guided Courses</span>
+                </div>
+                <div class="metric-divider" aria-hidden="true"></div>
+                <div class="metric-item">
+                    <span class="metric-value">{{ home_stats.lessons_count }} Lessons &bull; {{ home_stats.questions_count }} Qs</span>
+                    <span class="metric-label">PostgreSQL Progress Sync</span>
+                </div>
+                <div class="metric-divider" aria-hidden="true"></div>
+                <div class="metric-item">
+                    <span class="metric-value">100% Fictional</span>
+                    <span class="metric-label">Zero-Risk Simulation Labs</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animated Holographic Cybersecurity Stage -->
+        <div class="hero-visual hero-enter-delay" data-parallax-stage>
+            <div class="holo-stage">
+                <!-- Floating Security Indicator Badges -->
+                <div class="holo-chip holo-chip-1" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>TLS 1.3 VERIFIED</span>
+                </div>
+                <div class="holo-chip holo-chip-2" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>MFA GUARD</span>
+                </div>
+                <div class="holo-chip holo-chip-3" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+                    <span>ZERO-RISK LAB</span>
+                </div>
+
+                <!-- Animated Vector Cybersecurity Interface -->
+                <svg class="holo-svg" viewBox="0 0 440 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated CyberLearn holographic security shield and connected network interface">
+                    <defs>
+                        <radialGradient id="holoGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#00D9FF" stop-opacity="0.32"/>
+                            <stop offset="55%" stop-color="#8B5CF6" stop-opacity="0.16"/>
+                            <stop offset="100%" stop-color="#050B18" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="shieldGrad" x1="160" y1="85" x2="280" y2="270" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00D9FF"/>
+                            <stop offset="50%" stop-color="#268BFF"/>
+                            <stop offset="100%" stop-color="#8B5CF6"/>
+                        </linearGradient>
+                    </defs>
+
+                    <circle cx="220" cy="180" r="155" fill="url(#holoGlow)"/>
+
+                    <!-- Slowly Rotating Outer Circular Interface -->
+                    <g class="holo-ring-outer">
+                        <circle cx="220" cy="180" r="142" stroke="#268BFF" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="10 8"/>
+                        <circle cx="220" cy="38" r="5" fill="#00D9FF"/>
+                        <circle cx="362" cy="180" r="5" fill="#A78BFA"/>
+                        <circle cx="220" cy="322" r="5" fill="#268BFF"/>
+                        <circle cx="78" cy="180" r="5" fill="#E879F9"/>
+                    </g>
+
+                    <!-- Counter-Rotating Inner Radar Ring -->
+                    <g class="holo-ring-inner">
+                        <circle cx="220" cy="180" r="106" stroke="#00D9FF" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="28 12 6 12"/>
+                        <circle cx="220" cy="180" r="78" stroke="#8B5CF6" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 6"/>
+                    </g>
+
+                    <!-- Connected Network Nodes & Light Trails -->
+                    <path class="holo-trail" d="M62 96 L156 142 M378 96 L284 142 M62 264 L156 218 M378 264 L284 218" stroke="#00D9FF" stroke-width="1.6" stroke-opacity="0.55"/>
+                    <circle cx="62" cy="96" r="7" fill="#0B1530" stroke="#00D9FF" stroke-width="2"/>
+                    <circle cx="378" cy="96" r="7" fill="#0B1530" stroke="#A78BFA" stroke-width="2"/>
+                    <circle cx="62" cy="264" r="7" fill="#0B1530" stroke="#268BFF" stroke-width="2"/>
+                    <circle cx="378" cy="264" r="7" fill="#0B1530" stroke="#E879F9" stroke-width="2"/>
+
+                    <!-- Floating Central Shield & Digital Lock -->
+                    <g class="holo-shield-core">
+                        <path d="M220 96 L286 122 V176 C286 222 256 254 220 268 C184 254 154 222 154 176 V122 L220 96 Z" fill="#0B1530" fill-opacity="0.88" stroke="url(#shieldGrad)" stroke-width="2.8"/>
+                        <path d="M220 112 L270 132 V175 C270 210 247 235 220 247 C193 235 170 210 170 175 V132 L220 112 Z" stroke="#00D9FF" stroke-opacity="0.32" stroke-width="1.2"/>
+                        <!-- Lock Icon -->
+                        <rect x="198" y="170" width="44" height="34" rx="7" fill="url(#shieldGrad)" fill-opacity="0.22" stroke="#00D9FF" stroke-width="2.2"/>
+                        <path d="M207 170 V158 C207 150.8 212.8 145 220 145 C227.2 145 233 150.8 233 158 V170" stroke="#A78BFA" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="220" cy="186" r="3.5" fill="#00D9FF"/>
+                    </g>
+                </svg>
+
+                <!-- Compact Live Simulation Strip -->
+                <div class="terminal-card holo-terminal">
+                    <div class="terminal-header">
+                        <div class="terminal-dots" aria-hidden="true">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                        </div>
+                        <span class="terminal-title">mission-control://fictional-lab-01</span>
+                        <span class="terminal-tag">SIMULATION</span>
                     </div>
-                    <div class="progress-track">
-                        <div class="progress-fill"></div>
+                    <div class="terminal-body">
+                        <p class="term-line"><span class="term-prompt">$</span> inspect --sender novabank-verify-login.example</p>
+                        <p class="term-line term-success">[PASS] Lookalike domain detected &mdash; blocked safely in sandbox.</p>
                     </div>
                 </div>
             </div>
@@ -104,77 +150,209 @@
     </div>
 </section>
 
-<!-- ==================== LEARNING TRACKS SECTION ==================== -->
+<!-- ==================== 2. CYBERLEARN INTRODUCTION SECTION ==================== -->
+<section id="introduction" class="section container">
+    <div class="section-header reveal-on-scroll">
+        <span class="section-kicker">WHY CYBERLEARN</span>
+        <h2 class="section-title">Your Journey to Cyber Awareness Starts Here</h2>
+        <p class="section-subtitle">
+            Built for school and college learners starting from zero—combining clear lessons, safe fictional practice, and instant quiz feedback.
+        </p>
+    </div>
+
+    <div class="intro-trio-grid">
+        <article class="intro-feature-card reveal-on-scroll">
+            <div class="intro-visual-box">
+                <svg class="intro-svg" viewBox="0 0 120 76" fill="none" aria-hidden="true">
+                    <rect x="18" y="12" width="84" height="52" rx="10" fill="#0F1836" stroke="#268BFF" stroke-opacity="0.5"/>
+                    <path d="M34 28 H86 M34 39 H74 M34 50 H62" stroke="#00D9FF" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="88" cy="48" r="10" fill="#8B5CF6" fill-opacity="0.3" stroke="#A78BFA" stroke-width="2"/>
+                    <path d="M84 48 L87 51 L93 45" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="topic-chip">01 &bull; FOUNDATION</span>
+            <h3>Learn Cybersecurity</h3>
+            <p>Explore structured cybersecurity lessons designed in plain, student-friendly language.</p>
+        </article>
+
+        <article class="intro-feature-card reveal-on-scroll" style="transition-delay: 0.08s;">
+            <div class="intro-visual-box">
+                <svg class="intro-svg" viewBox="0 0 120 76" fill="none" aria-hidden="true">
+                    <circle cx="60" cy="38" r="24" fill="#0F1836" stroke="#00D9FF" stroke-opacity="0.55" stroke-dasharray="5 4"/>
+                    <path d="M60 20 L76 26 V38 C76 48 69 55 60 59 C51 55 44 48 44 38 V26 L60 20 Z" fill="#8B5CF6" fill-opacity="0.22" stroke="#00D9FF" stroke-width="2"/>
+                    <circle cx="60" cy="39" r="4" fill="#E879F9"/>
+                </svg>
+            </div>
+            <span class="topic-chip">02 &bull; SANDBOX LABS</span>
+            <h3>Practice Safely</h3>
+            <p>Understand digital threats through fictional educational simulations with zero real-world risk.</p>
+        </article>
+
+        <article class="intro-feature-card reveal-on-scroll" style="transition-delay: 0.16s;">
+            <div class="intro-visual-box">
+                <svg class="intro-svg" viewBox="0 0 120 76" fill="none" aria-hidden="true">
+                    <rect x="20" y="14" width="80" height="48" rx="10" fill="#0F1836" stroke="#A78BFA" stroke-opacity="0.5"/>
+                    <rect x="34" y="40" width="10" height="14" rx="2" fill="#268BFF"/>
+                    <rect x="50" y="31" width="10" height="23" rx="2" fill="#00D9FF"/>
+                    <rect x="66" y="24" width="10" height="30" rx="2" fill="#8B5CF6"/>
+                    <circle cx="86" cy="26" r="5" fill="#E879F9"/>
+                </svg>
+            </div>
+            <span class="topic-chip">03 &bull; MASTERY CHECK</span>
+            <h3>Test Your Knowledge</h3>
+            <p>Improve your understanding with interactive quizzes, score tracking, and smart revision tips.</p>
+        </article>
+    </div>
+</section>
+
+<!-- ==================== 3. ANIMATED LEARNING STATISTICS ==================== -->
+<section class="section-tight container" aria-label="CyberLearn curriculum statistics">
+    <div class="counter-band reveal-on-scroll">
+        <div class="counter-stat">
+            <span class="counter-number gradient-text" data-count-target="{{ home_stats.courses_count }}" data-count-suffix="">{{ home_stats.courses_count }}</span>
+            <span class="counter-label">Core Tracks</span>
+        </div>
+        <div class="counter-stat">
+            <span class="counter-number gradient-text" data-count-target="{{ home_stats.lessons_count }}" data-count-suffix="">{{ home_stats.lessons_count }}</span>
+            <span class="counter-label">Lessons</span>
+        </div>
+        <div class="counter-stat">
+            <span class="counter-number gradient-text" data-count-target="{{ home_stats.questions_count }}" data-count-suffix="">{{ home_stats.questions_count }}</span>
+            <span class="counter-label">Quizzes</span>
+        </div>
+        <div class="counter-stat">
+            <span class="counter-number gradient-text" data-count-target="100" data-count-suffix="%">100%</span>
+            <span class="counter-label">Fictional Learning Simulations</span>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 4. CATEGORIES SECTION (REAL DB TOPIC LINKS) ==================== -->
+<section id="categories" class="section container">
+    <div class="section-header reveal-on-scroll">
+        <span class="section-kicker">CATEGORIES</span>
+        <h2 class="section-title">Explore Skill Domains</h2>
+        <p class="section-subtitle">
+            Curated digital safety categories tailored for university students, technical learners, and beginners.
+        </p>
+    </div>
+
+    <div class="categories-grid reveal-on-scroll">
+        <a href="{{ url_for('lessons', topic='Phishing & Social Engineering') }}" class="category-card">
+            <span class="topic-chip">01 &bull; EMAIL &amp; SMS</span>
+            <h3>Phishing &amp; Social Defense</h3>
+            <p>Recognize spoofed domains, fake campus alerts, and urgency manipulation tactics.</p>
+        </a>
+        <a href="{{ url_for('lessons', topic='Password & Auth Security') }}" class="category-card">
+            <span class="topic-chip">02 &bull; IDENTITY</span>
+            <h3>Passwords &amp; MFA</h3>
+            <p>Build crack-resistant passphrases and block credential stuffing with hardware/app 2FA.</p>
+        </a>
+        <a href="{{ url_for('lessons', topic='Network & Web Browsing') }}" class="category-card">
+            <span class="topic-chip">03 &bull; NETWORK</span>
+            <h3>Browsing &amp; Wi-Fi Safety</h3>
+            <p>Verify TLS certificates, avoid rogue open hotspots, and spot malicious download traps.</p>
+        </a>
+        <a href="{{ url_for('lessons', topic='Data Privacy & Protection') }}" class="category-card">
+            <span class="topic-chip">04 &bull; DATA</span>
+            <h3>Privacy &amp; Fraud Shield</h3>
+            <p>Protect personal campus records, social media exposure, and digital payment safety.</p>
+        </a>
+    </div>
+</section>
+
+<!-- ==================== 5. DYNAMIC LEARNING TRACKS SECTION (DB COURSES) ==================== -->
 <section id="tracks" class="section container">
     <div class="section-header reveal-on-scroll">
-        <span class="section-kicker">CURRICULUM ROADMAP</span>
+        <span class="section-kicker">DYNAMIC LEARNING TRACKS</span>
         <h2 class="section-title">Core Cybersecurity Learning Tracks</h2>
         <p class="section-subtitle">
-            Four beginner-friendly tracks combining clear explanations with safe, fictional hands-on labs.
+            Four structured courses loaded directly from PostgreSQL—with guided lessons, study materials, and live progress tracking.
         </p>
     </div>
 
     <div class="tracks-grid">
-        {% for track in tracks %}
-        <article class="track-card track-card-{{ track.accent }} reveal-on-scroll">
-            <div class="track-top">
-                <span class="track-badge">{{ track.badge }}</span>
-                <span class="track-meta">{{ track.level }} &bull; {{ track.duration }}</span>
-            </div>
+        {% if db_courses %}
+            {% for course in db_courses %}
+            {% set c_prog = course_progress_map.get(course.id) %}
+            <article class="track-card track-card-premium {% if loop.index is odd %}track-card-blue{% else %}track-card-violet{% endif %} reveal-on-scroll">
+                <div class="course-thumb">
+                    <span class="track-badge">{{ course.category }}</span>
+                    <span class="track-meta">{{ course.level }} &bull; {{ course.lessons | selectattr('is_published') | list | length }} lessons</span>
+                </div>
 
-            <div class="track-icon-row">
-                <span class="track-icon" aria-hidden="true">
-                    {% if track.id == "phishing" %}
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                    {% elif track.id == "passwords" %}
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    {% elif track.id == "network" %}
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
-                    {% else %}
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                    {% endif %}
-                </span>
-                <h3 class="track-title">{{ track.title }}</h3>
-            </div>
-
-            <p class="track-desc">{{ track.description }}</p>
-
-            <!-- Topic Tags -->
-            <ul class="track-topics" aria-label="Topics covered">
-                {% for topic in track.topics %}
-                <li class="topic-chip">{{ topic }}</li>
-                {% endfor %}
-            </ul>
-
-            <div class="track-footer">
-                <button
-                    type="button"
-                    class="btn-track-preview"
-                    data-preview-target="preview-{{ track.id }}"
-                    aria-expanded="false"
-                >
-                    Preview Lab Details
-                </button>
-                <div class="track-preview-drawer" id="preview-{{ track.id }}" hidden>
-                    <p class="preview-lab-name">{{ track.fictional_lab }}</p>
-                    <a
-                        href="{% if current_user.is_authenticated %}{{ url_for('dashboard') }}{% else %}{{ url_for('login') }}{% endif %}"
-                        class="preview-action-link"
-                    >
-                        {% if current_user.is_authenticated %}
-                            View in Student Dashboard &rarr;
+                <div class="track-icon-row">
+                    <span class="track-icon" aria-hidden="true">
+                        {% if "Phishing" in course.title %}
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        {% elif "Password" in course.title %}
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        {% elif "Browsing" in course.title %}
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
                         {% else %}
-                            Sign in to save progress &rarr;
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                         {% endif %}
+                    </span>
+                    <h3 class="track-title">{{ course.title }}</h3>
+                </div>
+
+                <p class="track-desc">{{ course.description }}</p>
+
+                {% if c_prog %}
+                <div>
+                    <div class="course-instructor-row">
+                        <span>Your Progress: {{ c_prog.done }}/{{ c_prog.total }} lessons</span>
+                        <span class="mono text-safe">{{ c_prog.pct }}%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill-dynamic" style="width: {{ c_prog.pct }}%;"></div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="course-instructor-row">
+                    <span>Faculty: CyberLearn Security Team</span>
+                    <span class="mono">{{ course.study_materials | selectattr('is_published') | list | length }} Study Guides</span>
+                </div>
+                {% endif %}
+
+                <div class="track-footer">
+                    <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+                        <a href="{% if current_user.is_authenticated %}{{ url_for('lessons', course_id=course.id) }}{% else %}{{ url_for('login') }}{% endif %}" class="btn btn-primary btn-sm">
+                            Start Learning &rarr;
+                        </a>
+                        <a href="{% if current_user.is_authenticated %}{{ url_for('student_courses') }}{% else %}{{ url_for('login') }}{% endif %}" class="btn btn-secondary btn-sm">
+                            Explore Course
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        {% else %}
+            {% for track in tracks %}
+            <article class="track-card track-card-premium track-card-{{ track.accent }} reveal-on-scroll">
+                <div class="course-thumb">
+                    <span class="track-badge">{{ track.badge }}</span>
+                    <span class="track-meta">{{ track.level }} &bull; {{ track.duration }}</span>
+                </div>
+                <div class="track-icon-row">
+                    <span class="track-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
+                    <h3 class="track-title">{{ track.title }}</h3>
+                </div>
+                <p class="track-desc">{{ track.description }}</p>
+                <div class="track-footer">
+                    <a href="{% if current_user.is_authenticated %}{{ url_for('student_courses') }}{% else %}{{ url_for('login') }}{% endif %}" class="btn btn-primary btn-sm">
+                        Start Learning &rarr;
                     </a>
                 </div>
-            </div>
-        </article>
-        {% endfor %}
+            </article>
+            {% endfor %}
+        {% endif %}
     </div>
 </section>
 
-<!-- ==================== INTERACTIVE AWARENESS LAB ==================== -->
+<!-- ==================== 6. CYBER AWARENESS LAB PREVIEW ==================== -->
 <section id="daily-brief" class="section container">
     <div class="awareness-panel reveal-on-scroll">
         <div class="awareness-header">
@@ -182,7 +360,7 @@
                 <span class="section-kicker">INTERACTIVE AWARENESS LAB</span>
                 <h2 class="section-title">Spot the Security Red Flag</h2>
                 <p class="section-subtitle">
-                    Practice with safe, fictional scenarios below and get instant feedback on your security instincts.
+                    Practice identifying suspicious messages, password/MFA traps, safe browsing risks, and online scams in safe fictional simulations.
                 </p>
             </div>
 
@@ -194,54 +372,89 @@
             </div>
         </div>
 
-        <!-- Scenario Selector Buttons (handled by static/js/main.js) -->
         <div class="scenario-tabs" role="tablist" aria-label="Fictional security scenarios">
-            <button type="button" class="tab-btn active" data-scenario="0" role="tab" aria-selected="true">
-                01. Email Link
-            </button>
-            <button type="button" class="tab-btn" data-scenario="1" role="tab" aria-selected="false">
-                02. MFA Prompt
-            </button>
-            <button type="button" class="tab-btn" data-scenario="2" role="tab" aria-selected="false">
-                03. Public Wi-Fi
-            </button>
-            <button type="button" class="tab-btn" data-scenario="3" role="tab" aria-selected="false">
-                04. Fake Update
-            </button>
+            <button type="button" class="tab-btn active" data-scenario="0" role="tab" aria-selected="true">01. Suspicious Message</button>
+            <button type="button" class="tab-btn" data-scenario="1" role="tab" aria-selected="false">02. Password &amp; MFA</button>
+            <button type="button" class="tab-btn" data-scenario="2" role="tab" aria-selected="false">03. Safe Browsing</button>
+            <button type="button" class="tab-btn" data-scenario="3" role="tab" aria-selected="false">04. Online Scams</button>
         </div>
 
         <div class="awareness-body">
             <div class="scenario-box">
                 <span class="scenario-tag" id="scenarioTag">SCENARIO 01 &bull; FICTIONAL</span>
-                <h3 class="scenario-title" id="scenarioTitle">
-                    Urgent Password Reset from "ApexCloud"
-                </h3>
+                <h3 class="scenario-title" id="scenarioTitle">Urgent Password Reset from "ApexCloud"</h3>
                 <p class="scenario-prompt" id="scenarioPrompt">
                     You receive a message claiming your fictional ApexCloud student account will be
                     deleted in 2 hours unless you log in at:
                     <code>https://apexcloud-security-check.example/login</code>
                 </p>
                 <div class="scenario-actions">
-                    <button type="button" class="btn btn-outline-danger" id="btnTrust">
-                        Click &amp; Sign In
-                    </button>
-                    <button type="button" class="btn btn-outline-safe" id="btnVerify">
-                        Inspect Domain &amp; Open Official App
-                    </button>
+                    <button type="button" class="btn btn-outline-danger" id="btnTrust">Click &amp; Sign In</button>
+                    <button type="button" class="btn btn-outline-safe" id="btnVerify">Inspect Domain &amp; Open Official App</button>
                 </div>
             </div>
 
-            <!-- Feedback box updated dynamically by main.js -->
             <div class="feedback-box" id="scenarioFeedback" aria-live="polite">
-                <p class="feedback-placeholder">
-                    Choose an action on the left to see immediate security feedback.
-                </p>
+                <p class="feedback-placeholder">Choose an action on the left to see immediate security feedback.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ==================== PHISHING CHALLENGE PREVIEW & FEATURES OVERVIEW ==================== -->
+<!-- ==================== 7. AI LEARNING PROTOTYPE SECTION ==================== -->
+<section id="ai-learning" class="section container">
+    <div class="ai-showcase-panel reveal-on-scroll">
+        <div class="page-header-row" style="margin-bottom: 0.75rem;">
+            <div>
+                <span class="section-kicker">INTELLIGENT STUDY WORKSPACE</span>
+                <h2 class="section-title">AI Learning Environment</h2>
+                <p class="section-subtitle">Explore the planned AI study assistant, adaptive quiz builder, and doubt-solving interface.</p>
+            </div>
+            <span class="ai-prototype-badge">UI PROTOTYPE &bull; LIVE AI NOT CONNECTED</span>
+        </div>
+
+        <div class="safety-notice-banner" style="margin-bottom: 1.25rem;">
+            <strong>Prototype Notice:</strong> External AI model credentials are not configured in this deployment.
+            Interactive buttons below are disabled preview controls—your real personalized topic recommendations run dynamically from PostgreSQL inside the <a href="{{ url_for('learning_report') }}" class="auth-link">Smart Learning Report</a>.
+        </div>
+
+        <div class="ai-workspace-grid">
+            <div class="ai-chat-mock">
+                <div class="panel-head" style="margin-bottom: 0.35rem;">
+                    <h3>AI Cyber Tutor Preview</h3>
+                    <span class="status-pill status-pending">Static Preview</span>
+                </div>
+                <div class="ai-msg-bubble">
+                    <strong>Prompt Example:</strong> "Explain why <code>apexcloud-verify.example</code> is risky compared to an official domain."
+                </div>
+                <div class="ai-msg-bubble">
+                    <strong>Study Guide Output:</strong> When live LLM integration is connected, this panel will summarize red flags, link relevant CyberLearn lessons, and highlight weak quiz areas.
+                </div>
+                <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+                    <input type="text" class="form-input" placeholder="AI Doubt Solver disabled (Prototype UI only)" disabled aria-label="AI doubt solver prototype input" style="flex:1; min-width:200px;">
+                    <button type="button" class="btn btn-secondary btn-sm" disabled>Ask Tutor (Prototype)</button>
+                </div>
+            </div>
+
+            <div class="ai-feature-stack">
+                <div class="ai-mini-card">
+                    <h3>Smart Learning Recommendations (Live in PostgreSQL)</h3>
+                    <p>CyberLearn already calculates weak topics (&lt;75% quiz average) and prioritizes next lessons in your Dashboard and Smart Report.</p>
+                </div>
+                <div class="ai-mini-card">
+                    <h3>AI-Powered Quiz Generation (Prototype)</h3>
+                    <p>Preview slot for adaptive follow-up questions generated from completed module notes once API keys are configured.</p>
+                </div>
+                <div class="ai-mini-card">
+                    <h3>Personalized Study Summaries (Prototype)</h3>
+                    <p>Paired with your local Study Notes drawer inside every lesson workspace.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 8. PHISHING CHALLENGE PREVIEW & PLATFORM FEATURES ==================== -->
 <section class="section container">
     <div class="phishing-preview-banner reveal-on-scroll">
         <div class="phishing-preview-copy">
@@ -252,12 +465,8 @@
                 <code>ApexCloud</code> and <code>NovaBank</code> before encountering real scams online.
             </p>
             <div class="hero-actions" style="margin-top: 1.25rem; margin-bottom: 0;">
-                <a href="{{ url_for('phishing_challenge') }}" class="btn btn-primary">
-                    Launch Phishing Challenge &rarr;
-                </a>
-                <a href="{{ url_for('lessons') }}" class="btn btn-secondary">
-                    Browse All 8 Lessons
-                </a>
+                <a href="{{ url_for('phishing_challenge') }}" class="btn btn-primary">Launch Phishing Challenge &rarr;</a>
+                <a href="{{ url_for('lessons') }}" class="btn btn-secondary">Browse All {{ home_stats.lessons_count }} Lessons</a>
             </div>
         </div>
 
@@ -272,18 +481,16 @@
 
 <section class="section container">
     <div class="section-header reveal-on-scroll">
-        <span class="section-kicker">PLATFORM FEATURES</span>
+        <span class="section-kicker">FEATURED LEARNING PATHS</span>
         <h2 class="section-title">Everything You Need to Learn Smart</h2>
-        <p class="section-subtitle">
-            Explore interactive cyber safety modules designed specifically for college students and beginners.
-        </p>
+        <p class="section-subtitle">Explore interactive cyber safety modules designed specifically for college students and beginners.</p>
     </div>
 
     <div class="quick-modules-grid reveal-on-scroll">
         <a href="{{ url_for('lessons') }}" class="module-card module-blue">
             <span class="track-badge">01 &bull; HUB</span>
             <h3>Cyber Safety Learning Hub</h3>
-            <p>8 beginner-friendly lessons covering phishing, passwords, 2FA, social privacy, and data protection.</p>
+            <p>{{ home_stats.lessons_count }} beginner-friendly lessons covering phishing, passwords, 2FA, social privacy, and data protection.</p>
             <span class="module-cta">Explore Hub &rarr;</span>
         </a>
         <a href="{{ url_for('phishing_challenge') }}" class="module-card module-violet">
@@ -307,7 +514,7 @@
     </div>
 </section>
 
-<!-- ==================== HOW IT WORKS SECTION ==================== -->
+<!-- ==================== 9. HOW IT WORKS, FAQ & PORTAL CTA ==================== -->
 <section id="how-it-works" class="section container">
     <div class="section-header reveal-on-scroll">
         <span class="section-kicker">LEARNING PROCESS</span>
@@ -320,35 +527,62 @@
 
     <div class="steps-grid">
         <div class="step-card reveal-on-scroll">
-            <div class="step-head">
-                <span class="step-number">01</span>
-                <span class="step-tag">LEARN</span>
-            </div>
+            <div class="step-head"><span class="step-number">01</span><span class="step-tag">LEARN</span></div>
             <h3>Understand the Threat</h3>
             <p>Read concise, jargon-free breakdowns of common attack patterns and everyday defense habits.</p>
         </div>
         <div class="step-card reveal-on-scroll">
-            <div class="step-head">
-                <span class="step-number">02</span>
-                <span class="step-tag">PRACTICE</span>
-            </div>
+            <div class="step-head"><span class="step-number">02</span><span class="step-tag">PRACTICE</span></div>
             <h3>Train in Fictional Labs</h3>
             <p>Analyze fictional emails, MFA alerts, and simulated web inputs without any real-world risk.</p>
         </div>
         <div class="step-card reveal-on-scroll">
-            <div class="step-head">
-                <span class="step-number">03</span>
-                <span class="step-tag">TRACK</span>
-            </div>
+            <div class="step-head"><span class="step-number">03</span><span class="step-tag">TRACK</span></div>
             <h3>Build Your Readiness</h3>
-            <p>Create your student account to access your protected dashboard and continue your learning roadmap.</p>
+            <p>Create your student account to track PostgreSQL progress tiers from Getting Started to Academy Defender.</p>
+        </div>
+    </div>
+</section>
+
+<section id="faq" class="section container">
+    <div class="section-header reveal-on-scroll">
+        <span class="section-kicker">FREQUENTLY ASKED QUESTIONS</span>
+        <h2 class="section-title">Common Questions</h2>
+    </div>
+
+    <div class="faq-list reveal-on-scroll">
+        <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq1">
+                <span>Are the phishing links and labs on CyberLearn safe to click?</span>
+                <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq1" hidden>
+                Yes. All sample messages use fictional companies and reserved <code>.example</code> domains strictly for safe classroom-style analysis.
+            </div>
+        </div>
+        <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq2">
+                <span>How is my Cyber Risk Learning Score calculated?</span>
+                <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq2" hidden>
+                Your educational index combines 40% lesson completion, 40% average quiz accuracy, and 20% best Phishing Challenge score saved in PostgreSQL.
+            </div>
+        </div>
+        <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq3">
+                <span>Are live AI responses active in this version?</span>
+                <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq3" hidden>
+                No. The AI Study Workspace on this page is clearly labelled as a UI prototype; personalized study recommendations come deterministically from your real PostgreSQL quiz scores.
+            </div>
         </div>
     </div>
 
-    <!-- Student Portal Call-to-Action -->
-    <div class="portal-cta-banner reveal-on-scroll">
+    <div id="contact" class="portal-cta-banner reveal-on-scroll">
         <div>
-            <span class="section-kicker">STUDENT PORTAL ACCESS</span>
+            <span class="section-kicker">STUDENT PORTAL ACCESS &amp; SUPPORT</span>
             <h3 class="portal-cta-title">
                 {% if current_user.is_authenticated %}
                     Signed in as {{ current_user.full_name }}
@@ -358,9 +592,9 @@
             </h3>
             <p class="portal-cta-desc">
                 {% if current_user.is_authenticated %}
-                    Head to your protected student dashboard to view your profile and learning roadmap.
+                    Head to your protected student dashboard to track progress, quizzes, and active streak days.
                 {% else %}
-                    Register a free student account or log in to access your protected CyberLearn dashboard.
+                    Register a free student account or sign in to access all {{ home_stats.lessons_count }} lessons, quizzes, and analytics. Questions? Visit our platform guide.
                 {% endif %}
             </p>
         </div>
@@ -371,6 +605,7 @@
                 <a href="{{ url_for('register') }}" class="btn btn-primary">Register Now &rarr;</a>
                 <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
             {% endif %}
+            <a href="{{ url_for('about') }}" class="btn btn-secondary">About &amp; Contact Info</a>
         </div>
     </div>
 </section>

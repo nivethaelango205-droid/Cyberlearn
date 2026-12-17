@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}{{ lesson.title }} Quiz | CyberLearn{% endblock %}
+{% block title %}{{ quiz_title or (lesson.title ~ ' Quiz') }} | CYBERLEARN{% endblock %}
 
 {% block content %}
 <section class="section container quiz-wrap">
     <div class="breadcrumb-row">
         <a href="{{ url_for('quiz_arena') }}" class="auth-link">&larr; Back to Cyber Quiz Arena</a>
-        <span class="topic-chip">{{ lesson.topic }}</span>
+        <span class="topic-chip">{{ quiz_topic or lesson.topic }}</span>
     </div>
 
     <div class="lesson-hero-card">
         <span class="section-kicker">MULTIPLE-CHOICE ASSESSMENT</span>
-        <h1 class="page-title">{{ lesson.title }} Quiz</h1>
+        <h1 class="page-title">{{ quiz_title or (lesson.title ~ ' Quiz') }}</h1>
         <p class="lesson-lead">
-            {{ questions | length }} questions &bull; Choose one best answer per question, navigate with Previous/Next, and submit for server grading.
+            {{ questions | length }} questions &bull; {{ quiz_instructions or 'Choose one best answer per question, navigate with Previous/Next, and submit for server grading.' }}
         </p>
     </div>
 
@@ -25,7 +25,7 @@
             <p>Accuracy: <strong class="mono">{{ percentage }}%</strong></p>
         </div>
         <div class="results-actions">
-            <a href="{{ url_for('take_quiz', lesson_id=lesson.id) }}" class="btn btn-primary btn-sm">Restart Quiz</a>
+            <a href="{{ restart_url or url_for('take_quiz', lesson_id=lesson.id) }}" class="btn btn-primary btn-sm">Restart Quiz</a>
             <a href="{{ url_for('quiz_arena') }}" class="btn btn-secondary btn-sm">All Quizzes</a>
             <a href="{{ url_for('learning_report') }}" class="btn btn-secondary btn-sm">Smart Report &rarr;</a>
         </div>
@@ -37,7 +37,7 @@
             <div class="challenge-meta-row">
                 <span class="topic-chip">Question {{ loop.index }}</span>
                 <span class="status-pill {% if item.is_correct %}status-done{% else %}status-wrong{% endif %}">
-                    {% if item.is_correct %}Correct{% else %}Incorrect{% endif %}
+                    {% if item.is_correct %}&#10003; Correct{% else %}&#10005; Incorrect{% endif %}
                 </span>
             </div>
 
@@ -55,7 +55,7 @@
     <!-- Server-Submitted Quiz Form with Progressive Question Stepper -->
     <form
         method="POST"
-        action="{{ url_for('take_quiz', lesson_id=lesson.id) }}"
+        action="{{ post_action or url_for('take_quiz', lesson_id=lesson.id) }}"
         class="quiz-form panel-card"
         id="quizStepperForm"
         style="padding: 1.75rem;"

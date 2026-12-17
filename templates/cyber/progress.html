@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}My Cybersecurity Progress | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="saas-workspace">
+        {% set active_tab = 'progress' %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div class="saas-main">
+            <div class="dashboard-banner">
+                <div>
+                    <span class="section-kicker">MY LEARNING PROGRESS</span>
+                    <h1 class="dashboard-title">Sequential Path Tracker</h1>
+                    <p class="dashboard-subtitle">
+                        Pick up right where you left off across Beginner, Intermediate, and Advanced Awareness modules.
+                    </p>
+                </div>
+                {% if metrics.next_lesson %}
+                <a href="{{ url_for('cyber.lesson_detail', slug=metrics.next_lesson.slug) }}" class="btn btn-primary btn-cyber-glow">
+                    Resume: {{ metrics.next_lesson.title }} &rarr;
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="dashboard-stats-4">
+                <div class="stat-card">
+                    <span class="stat-label">Domain Completion</span>
+                    <span class="stat-value mono text-blue">{{ metrics.overall_pct }}%</span>
+                    <span class="stat-note">{{ metrics.lessons_completed }} of {{ metrics.total_lessons }} lessons</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Modules Finished</span>
+                    <span class="stat-value mono">{{ metrics.completed_module_numbers | length }} / {{ metrics.total_modules }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Avg Quiz Accuracy</span>
+                    <span class="stat-value mono text-safe">{% if metrics.avg_quiz_score is not none %}{{ metrics.avg_quiz_score }}%{% else %}&mdash;{% endif %}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Total XP</span>
+                    <span class="stat-value mono text-violet">{{ metrics.total_xp }} XP</span>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h2 class="lesson-subhead">Module-by-Module Completion</h2>
+                <div class="bar-chart-list">
+                    {% for ms in metrics.module_summaries %}
+                    <div class="bar-chart-row">
+                        <div class="bar-chart-labels">
+                            <a href="{{ url_for('cyber.module_detail', module_number=ms.module.module_number) }}" class="auth-link">
+                                Module {{ ms.module.module_number }}: {{ ms.module.title }}
+                            </a>
+                            <span class="mono">{{ ms.completed_lessons }}/{{ ms.total_lessons }} ({{ ms.completion_pct }}%)</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill-dynamic" style="width: {{ ms.completion_pct }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="dashboard-two-col">
+                <div class="panel-card">
+                    <h3 style="margin-bottom:0.85rem;">Recently Completed Lessons</h3>
+                    {% if metrics.recently_completed_lessons %}
+                    <ul class="activity-list">
+                        {% for item in metrics.recently_completed_lessons %}
+                        <li class="activity-item">
+                            <a href="{{ url_for('cyber.lesson_detail', slug=item.lesson.slug) }}" class="auth-link">{{ item.lesson.title }}</a>
+                            <span class="mono text-muted" style="font-size:0.75rem;">{{ item.completed_at.strftime('%Y-%m-%d') }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="empty-state">Complete your first lesson to start building history!</p>
+                    {% endif %}
+                </div>
+
+                <div class="panel-card">
+                    <h3 style="margin-bottom:0.85rem;">Quiz Attempt History</h3>
+                    {% if metrics.recent_attempts %}
+                    <ul class="activity-list">
+                        {% for qa in metrics.recent_attempts[:6] %}
+                        <li class="activity-item">
+                            <span>{{ qa.scope | capitalize }} &bull; Module {{ qa.module_id }}</span>
+                            <span class="status-pill {% if qa.passed %}status-done{% else %}status-wrong{% endif %}">
+                                {{ qa.score }}/{{ qa.total_questions }} ({{ qa.percentage }}%)
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="empty-state">Take a lesson check or module assessment to record scores.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

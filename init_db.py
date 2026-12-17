@@ -30,15 +30,21 @@ LEGACY_MIGRATIONS = {
         "college_name": "ALTER TABLE students ADD COLUMN IF NOT EXISTS college_name VARCHAR(150) NOT NULL DEFAULT 'Not specified'",
         "department": "ALTER TABLE students ADD COLUMN IF NOT EXISTS department VARCHAR(100) NOT NULL DEFAULT 'Not specified'",
         "year_of_study": "ALTER TABLE students ADD COLUMN IF NOT EXISTS year_of_study VARCHAR(30) NOT NULL DEFAULT '1st Year'",
+        "is_active": "ALTER TABLE students ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE",
         "updated_at": "ALTER TABLE students ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
     },
     "lessons": {
+        "course_id": "ALTER TABLE lessons ADD COLUMN IF NOT EXISTS course_id INTEGER REFERENCES courses(id) ON DELETE SET NULL",
         "estimated_minutes": "ALTER TABLE lessons ADD COLUMN IF NOT EXISTS estimated_minutes INTEGER NOT NULL DEFAULT 15",
+        "quiz_instructions": "ALTER TABLE lessons ADD COLUMN IF NOT EXISTS quiz_instructions TEXT NOT NULL DEFAULT 'Read each scenario carefully and choose the safest cybersecurity answer.'",
+        "is_published": "ALTER TABLE lessons ADD COLUMN IF NOT EXISTS is_published BOOLEAN NOT NULL DEFAULT TRUE",
     },
     "quiz_questions": {
+        "quiz_id": "ALTER TABLE quiz_questions ADD COLUMN IF NOT EXISTS quiz_id INTEGER REFERENCES quizzes(id) ON DELETE CASCADE",
         "topic": "ALTER TABLE quiz_questions ADD COLUMN IF NOT EXISTS topic VARCHAR(80) NOT NULL DEFAULT 'General'",
     },
     "quiz_attempts": {
+        "quiz_id": "ALTER TABLE quiz_attempts ADD COLUMN IF NOT EXISTS quiz_id INTEGER REFERENCES quizzes(id) ON DELETE SET NULL",
         "topic": "ALTER TABLE quiz_attempts ADD COLUMN IF NOT EXISTS topic VARCHAR(80) NOT NULL DEFAULT 'General'",
         "percentage": "ALTER TABLE quiz_attempts ADD COLUMN IF NOT EXISTS percentage DOUBLE PRECISION NOT NULL DEFAULT 0.0",
     },

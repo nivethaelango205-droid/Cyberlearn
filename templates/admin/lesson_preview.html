@@ -1,0 +1,57 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Preview: {{ lesson.title }} | CYBERLEARN Admin{% endblock %}
+{% block topbar_title %}Pre-Publish Lesson Preview{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <a href="{{ url_for('admin.lessons_list') }}" class="btn btn-secondary btn-sm">&larr; Back to Lessons</a>
+    <div class="admin-action-row">
+        <span class="status-pill {% if lesson.is_published %}status-done{% else %}status-pending{% endif %}">
+            {{ "Published Live" if lesson.is_published else "Draft (Preview Only)" }}
+        </span>
+        <a href="{{ url_for('admin.edit_lesson', lesson_id=lesson.id) }}" class="btn btn-secondary btn-sm">Edit Content</a>
+        <form method="POST" action="{{ url_for('admin.toggle_lesson_publish', lesson_id=lesson.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary btn-sm">{{ "Unpublish" if lesson.is_published else "Publish Now" }}</button>
+        </form>
+    </div>
+</div>
+
+<article class="admin-panel">
+    <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+        <span class="topic-chip admin-badge-cyan">{{ lesson.topic }}</span>
+        <span class="topic-chip">{{ lesson.difficulty }}</span>
+        <span class="topic-chip mono">{{ lesson.estimated_minutes }} min</span>
+    </div>
+    <h1 style="font-family:var(--font-display); font-size:1.75rem; margin-bottom:0.6rem;">{{ lesson.title }}</h1>
+    <p style="color:#C4C1D8; margin-bottom:1.25rem;">{{ sections.introduction or lesson.description }}</p>
+
+    <div class="panel-card" style="margin-bottom:1rem;">
+        <h2 style="font-size:1.12rem; margin-bottom:0.5rem;">Core Concept Explanation</h2>
+        <p style="color:#E2E8F0;">{{ sections.explanation }}</p>
+    </div>
+
+    <div class="admin-grid-2">
+        <div class="panel-card">
+            <h3 style="font-size:1rem; margin-bottom:0.5rem; color:#00D9FF;">Safety Tips</h3>
+            <ul class="lesson-bullet-list list-blue">
+                {% for tip in sections.safety_tips %}
+                <li>{{ tip }}</li>
+                {% else %}
+                <li>No safety tips listed yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="panel-card">
+            <h3 style="font-size:1rem; margin-bottom:0.5rem; color:#A78BFA;">Key Takeaways</h3>
+            <ul class="lesson-bullet-list list-violet">
+                {% for pt in sections.key_points %}
+                <li>{{ pt }}</li>
+                {% else %}
+                <li>No key takeaways listed yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</article>
+{% endblock %}

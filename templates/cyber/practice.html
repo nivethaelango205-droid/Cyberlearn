@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Cybersecurity Practice Zone | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="saas-workspace">
+        {% set active_tab = 'practice' %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div class="saas-main">
+            <div class="safety-notice-banner" style="margin-bottom: 0;">
+                <strong>Isolated Safe Sandbox:</strong> All 6 activities run safely inside your browser with fictional <code>.example</code> scenarios. Zero real passwords are stored or transmitted, and zero real-world scanning occurs.
+            </div>
+
+            <div class="dashboard-banner">
+                <div>
+                    <span class="section-kicker">INTERACTIVE SAFE SIMULATIONS</span>
+                    <h1 class="dashboard-title">Cybersecurity Practice Zone</h1>
+                    <p class="dashboard-subtitle">
+                        Apply what you learn across 6 safe interactive challenges—and earn Practice XP when signed in!
+                    </p>
+                </div>
+                {% if current_user.is_authenticated %}
+                <form method="POST" action="{{ url_for('cyber.record_practice') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="activity_name" value="Phishing & Practice Zone">
+                    <input type="hidden" name="passed" value="true">
+                    <button type="submit" class="btn btn-primary btn-sm">Claim Practice Lab XP (+20 XP)</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <!-- 1. Phishing Detective (6 Fictional Cases) -->
+            <article class="panel-card" id="phishing-lab">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">ACTIVITY 01 &bull; FICTIONAL INBOX</span>
+                        <h2>Phishing Detective Simulator</h2>
+                    </div>
+                    <span class="mono status-pill status-done" id="pzPhishScore">Checked: 0 / {{ phishing_cases | length }}</span>
+                </div>
+                <div class="challenge-list">
+                    {% for c in phishing_cases %}
+                    <div class="challenge-card" data-pz-phish-card data-correct="{{ 'phishing' if c.is_phishing else 'safe' }}" data-clues="{{ c.clues | join(' | ') }}">
+                        <div class="challenge-meta-row">
+                            <span class="topic-chip">{{ c.channel }} &bull; Case #{{ c.id }}</span>
+                            <span class="terminal-tag">FICTIONAL</span>
+                        </div>
+                        <p class="challenge-sender mono">From: {{ c.sender }}</p>
+                        <h3 class="challenge-subject">{{ c.subject }}</h3>
+                        <p class="challenge-body">{{ c.body }}</p>
+                        <div class="choice-pills">
+                            <button type="button" class="btn btn-outline-danger btn-sm pz-phish-btn" data-guess="phishing">Suspicious (Phishing)</button>
+                            <button type="button" class="btn btn-outline-safe btn-sm pz-phish-btn" data-guess="safe">Legitimate</button>
+                        </div>
+                        <p class="pz-feedback mono" style="margin-top:0.65rem; font-size:0.83rem; color:var(--accent-violet);" hidden></p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <!-- 2. Password Safety Challenge (Never Stores Passwords!) -->
+            <article class="panel-card" id="password-lab">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">ACTIVITY 02 &bull; ZERO STORAGE</span>
+                        <h2>Password Safety Challenge</h2>
+                    </div>
+                    <span class="status-pill status-done">Browser-Memory Only</span>
+                </div>
+                <p class="section-subtitle" style="margin-bottom:0.9rem;">
+                    Goal: Upgrade a sample weak secret (`Campus2026`) into a strong 14+ char passphrase scoring 100%. <strong>Do not enter any real password you actively use.</strong>
+                </p>
+                <div class="form-group">
+                    <label for="eduPasswordCheckerInput" class="form-label">Sample Test Passphrase</label>
+                    <input type="text" id="eduPasswordCheckerInput" class="form-input" placeholder="Try building a 4-word passphrase with digits & symbols..." autocomplete="off">
+                </div>
+                <div class="progress-track" style="margin:0.85rem 0 0.5rem;">
+                    <div class="progress-fill-dynamic" id="eduPwBar" style="width:0%;"></div>
+                </div>
+                <p class="mono" id="eduPwFeedback" style="font-size:0.84rem; color:var(--accent-violet);">Waiting for sample input...</p>
+            </article>
+
+            <!-- 3. Secure or Insecure? -->
+            <article class="panel-card" id="habits-lab">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">ACTIVITY 03 &bull; EVERYDAY HABITS</span>
+                        <h2>Secure or Insecure?</h2>
+                    </div>
+                    <span class="mono status-pill status-pending" id="pzHabitScore">Score: 0 / {{ secure_items | length }}</span>
+                </div>
+                <div class="quiz-list">
+                    {% for item in secure_items %}
+                    <div class="quiz-question-card" data-pz-habit-card data-correct="{{ 'secure' if item.secure else 'insecure' }}" data-reason="{{ item.reason }}">
+                        <p style="font-weight:600; margin-bottom:0.75rem;">{{ loop.index }}. {{ item.habit }}</p>
+                        <div class="choice-pills">
+                            <button type="button" class="btn btn-outline-safe btn-sm pz-habit-btn" data-guess="secure">Secure Practice</button>
+                            <button type="button" class="btn btn-outline-danger btn-sm pz-habit-btn" data-guess="insecure">Insecure Risk</button>
+                        </div>
+                        <p class="pz-feedback" style="margin-top:0.6rem; font-size:0.86rem; color:var(--text-secondary);" hidden></p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <!-- 4. Network Security Interactive Quiz -->
+            <article class="panel-card" id="network-lab">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">ACTIVITY 04 &bull; NETWORKING</span>
+                        <h2>Network Security Quick Check</h2>
+                    </div>
+                    <span class="mono status-pill status-pending" id="pzNetScore">Score: 0 / {{ network_items | length }}</span>
+                </div>
+                <div class="quiz-list">
+                    {% for item in network_items %}
+                    <div class="quiz-question-card" data-pz-net-card data-correct="{{ item.correct }}" data-reason="{{ item.explanation }}">
+                        <p style="font-weight:600; margin-bottom:0.7rem;">{{ loop.index }}. {{ item.question }}</p>
+                        <div class="choice-pills">
+                            {% for opt in item.options %}
+                            <button type="button" class="btn btn-secondary btn-sm pz-net-btn" data-guess="{{ opt }}">{{ opt }}</button>
+                            {% endfor %}
+                        </div>
+                        <p class="pz-feedback" style="margin-top:0.6rem; font-size:0.86rem; color:var(--text-secondary);" hidden></p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <!-- 5. Encryption & SHA-256 Hashing Demo -->
+            <article class="panel-card" id="crypto-lab">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">ACTIVITY 05 &bull; LOCAL CRYPTOGRAPHY SANDBOX</span>
+                        <h2>Interactive Encryption &amp; Hashing Demo</h2>
+                    </div>
+                    <span class="topic-chip">Reversible vs One-Way</span>
+                </div>
+                <p class="section-subtitle" style="margin-bottom:0.9rem;">
+                    Compare <strong>two-way reversible Cipher Shift</strong> (unlockable with the shift key) against <strong>one-way SHA-256 Hashing</strong> (cannot be reversed, and changing 1 letter scrambles the digest).
+                </p>
+                <div class="form-row-2" style="margin-bottom:0.9rem;">
+                    <div class="form-group">
+                        <label for="cryptoDemoInput" class="form-label">Sample Message</label>
+                        <input type="text" id="cryptoDemoInput" class="form-input" value="CyberLearn 2026!" placeholder="Enter non-sensitive sample text...">
+                    </div>
+                    <div class="form-group">
+                        <label for="cryptoShiftKey" class="form-label">Caesar Key Shift (1–25)</label>
+                        <input type="number" id="cryptoShiftKey" class="form-input" value="5" min="1" max="25">
+                    </div>
+                </div>
+                <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:1rem;">
+                    <button type="button" class="btn btn-primary btn-sm" id="btnRunEncrypt">Encrypt &amp; Hash</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnRunDecrypt">Decrypt Ciphertext</button>
+                </div>
+                <div class="term-alert-box">
+                    <div class="alert-row"><span class="alert-label">Encrypted (Cipher Shift):</span><span class="alert-value" id="cryptoCipherOut">&mdash;</span></div>
+                    <div class="alert-row"><span class="alert-label">Decrypted Back:</span><span class="alert-value text-safe" id="cryptoPlainOut">&mdash;</span></div>
+                    <div class="alert-row"><span class="alert-label">One-Way SHA-256 Hash:</span><span class="alert-value text-blue" id="cryptoHashOut" style="word-break:break-all;">&mdash;</span></div>
+                </div>
+            </article>
+
+            <!-- 6. Cybersecurity Scenario Challenge -->
+            <article class="panel-card" id="scenario-lab">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">ACTIVITY 06 &bull; INCIDENT RESPONSE</span>
+                        <h2>Cybersecurity Scenario Challenge</h2>
+                    </div>
+                    <span class="mono status-pill status-pending" id="pzScenScore">Score: 0 / {{ scenario_items | length }}</span>
+                </div>
+                <div class="quiz-list">
+                    {% for item in scenario_items %}
+                    <div class="quiz-question-card" data-pz-scen-card data-correct="{{ item.correct }}" data-reason="{{ item.explanation }}">
+                        <span class="topic-chip">Scenario {{ item.id }}</span>
+                        <h3 class="quiz-q-title">{{ item.title }}</h3>
+                        <p style="color:var(--text-secondary); margin-bottom:0.85rem;">{{ item.prompt }}</p>
+                        <div class="quiz-options">
+                            {% for ch in item.choices %}
+                            <button type="button" class="quiz-option-label pz-scen-btn" data-guess="{{ ch.key }}" style="text-align:left; font-family:inherit; color:var(--text-primary);">
+                                <span class="option-letter mono">{{ ch.key }}</span>
+                                <span>{{ ch.label }}</span>
+                            </button>
+                            {% endfor %}
+                        </div>
+                        <p class="pz-feedback" style="margin-top:0.75rem; font-size:0.87rem; color:var(--text-secondary);" hidden></p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

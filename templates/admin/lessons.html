@@ -1,0 +1,116 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Lesson Management | CYBERLEARN Admin{% endblock %}
+{% block topbar_title %}Lesson Management &amp; Curriculum{% endblock %}
+
+{% block content %}
+<section class="admin-panel">
+    <div class="admin-toolbar" style="margin-bottom:1.15rem;">
+        <div>
+            <span class="section-kicker" style="color:#00D9FF;">HUB LESSONS ({{ lessons | length }})</span>
+            <h1 style="font-family:var(--font-display); font-size:1.45rem;">Organize, Preview &amp; Publish Lessons</h1>
+        </div>
+        <div class="admin-action-row">
+            <form method="GET" action="{{ url_for('admin.lessons_list') }}" class="admin-filter-form">
+                <input type="search" name="q" value="{{ search_q }}" class="form-input" placeholder="Search lessons..." style="width:185px;">
+                <select name="course_id" class="form-input" style="width:auto;">
+                    <option value="">All Courses</option>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}" {% if selected_course_id == (c.id | string) %}selected{% endif %}>{{ c.title }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+            </form>
+            <a href="{{ url_for('admin.create_lesson') }}" class="btn btn-primary btn-sm">+ Create Lesson</a>
+        </div>
+    </div>
+
+    {% if lessons %}
+    <div class="table-wrap">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>Lesson Title</th>
+                    <th>Course</th>
+                    <th>Topic &amp; Level</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in lessons %}
+                <tr>
+                    <td>
+                        <strong>{{ l.title }}</strong>
+                        <div style="font-size:0.8rem; color:#9BAAC4;">{{ l.description[:75] }}{% if l.description|length > 75 %}...{% endif %}</div>
+                    </td>
+                    <td>{{ l.course.title if l.course else "Unassigned" }}</td>
+                    <td>
+                        <span class="topic-chip admin-badge-blue">{{ l.topic }}</span>
+                        <div style="font-size:0.78rem; color:#C4C1D8; margin-top:0.2rem;">{{ l.difficulty }}</div>
+                    </td>
+                    <td class="mono">{{ l.estimated_minutes }} min</td>
+                    <td>
+                        <span class="status-pill {% if l.is_published %}status-done{% else %}status-pending{% endif %}">
+                            {{ "Published" if l.is_published else "Draft" }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="admin-action-row">
+                            <a href="{{ url_for('admin.preview_lesson', lesson_id=l.id) }}" class="btn btn-secondary btn-sm">Preview</a>
+                            <a href="{{ url_for('admin.edit_lesson', lesson_id=l.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="POST" action="{{ url_for('admin.toggle_lesson_publish', lesson_id=l.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-primary btn-sm">{{ "Unpublish" if l.is_published else "Publish" }}</button>
+                            </form>
+                            <form
+                                method="POST"
+                                action="{{ url_for('admin.delete_lesson', lesson_id=l.id) }}"
+                                data-confirm="Delete lesson '{{ l.title }}' and its linked progress rows?"
+                            >
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="confirm_delete" value="yes">
+                                <button type="submit" class="btn-danger-outline">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No lessons matched this filter.</p>
+    {% endif %}
+</section>
+
+<!-- Cybersecurity Domain Modules Overview -->
+<section class="admin-panel">
+    <div class="admin-toolbar" style="margin-bottom:0.9rem;">
+        <div>
+            <span class="section-kicker" style="color:#A78BFA;">CYBERSECURITY LEARNING DOMAIN</span>
+            <h2 style="font-size:1.18rem;">10 Structured Modules ({{ cyber_modules | length }} seeded)</h2>
+        </div>
+        <a href="{{ url_for('cyber.modules_list') }}" class="btn btn-secondary btn-sm">Open Domain Catalog &rarr;</a>
+    </div>
+
+    {% if cyber_modules %}
+    <div class="table-wrap">
+        <table class="cyber-table">
+            <thead><tr><th>#</th><th>Module</th><th>Path</th><th>Level</th><th>Lessons</th></tr></thead>
+            <tbody>
+                {% for mod in cyber_modules %}
+                <tr>
+                    <td class="mono">M{{ mod.module_number }}</td>
+                    <td><strong>{{ mod.title }}</strong></td>
+                    <td><span class="topic-chip">{{ mod.learning_path | capitalize }}</span></td>
+                    <td>{{ mod.level }}</td>
+                    <td class="mono">{{ mod.lessons | length }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

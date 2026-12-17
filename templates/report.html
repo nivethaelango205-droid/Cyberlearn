@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Smart Learning Report | CyberLearn{% endblock %}
+{% block title %}Smart Learning Report | CYBERLEARN{% endblock %}
 
 {% block content %}
 <section class="section container">
@@ -155,7 +155,7 @@
                         </td>
                         <td>
                             {% if row.is_completed %}
-                                <span class="status-pill status-done">Completed</span>
+                                <span class="status-pill status-done">&#10003; Completed</span>
                             {% else %}
                                 <span class="status-pill status-pending">Incomplete</span>
                             {% endif %}
@@ -188,7 +188,7 @@
         <div class="lessons-grid">
             {% for lesson in metrics.recommended_lessons %}
             <article class="lesson-card">
-                <div class="lesson-card-top">
+                <div class="course-thumb">
                     <span class="topic-chip">{{ lesson.topic }}</span>
                     <span class="status-pill status-pending">{{ lesson.difficulty }}</span>
                 </div>

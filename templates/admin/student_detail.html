@@ -1,0 +1,164 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ student.full_name }} | Student Details{% endblock %}
+{% block topbar_title %}Student Profile &amp; Progress (#{{ student.id }}){% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <a href="{{ url_for('admin.students_list') }}" class="btn btn-secondary btn-sm">&larr; Back to Students</a>
+    <div class="admin-action-row">
+        <form
+            method="POST"
+            action="{{ url_for('admin.toggle_student_status', student_id=student.id) }}"
+            data-confirm="{{ 'Deactivate' if student.is_active else 'Activate' }} student account '{{ student.full_name }}'? Learning history and quiz records will be preserved."
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn {% if student.is_active %}btn-danger-outline{% else %}btn-primary btn-sm{% endif %}">
+                {{ "Deactivate Account" if student.is_active else "Activate Account" }}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="admin-grid-2">
+    <section class="admin-panel">
+        <span class="section-kicker" style="color:#00D9FF;">STUDENT RECORD</span>
+        <h1 style="font-family:var(--font-display); font-size:1.45rem; margin-bottom:0.85rem;">{{ student.full_name }}</h1>
+        <dl class="profile-details-list">
+            <div class="profile-detail-row"><dt>Student ID</dt><dd class="mono">#{{ student.id }}</dd></div>
+            <div class="profile-detail-row"><dt>Email Address</dt><dd class="mono">{{ student.email }}</dd></div>
+            <div class="profile-detail-row"><dt>Account Status</dt><dd><span class="status-pill {% if student.is_active %}status-done{% else %}status-wrong{% endif %}">{{ "Active" if student.is_active else "Inactive" }}</span></dd></div>
+            <div class="profile-detail-row"><dt>Registration Date</dt><dd class="mono">{{ student.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</dd></div>
+            <div class="profile-detail-row"><dt>College</dt><dd>{{ student.college_name }}</dd></div>
+            <div class="profile-detail-row"><dt>Department &amp; Year</dt><dd>{{ student.department }} &bull; {{ student.year_of_study }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="admin-panel">
+        <span class="section-kicker" style="color:#00D9FF;">LEARNING TELEMETRY</span>
+        <h2 style="font-size:1.2rem; margin-bottom:1rem;">Progress &amp; Quiz Performance</h2>
+        <div class="admin-kpi-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+            <div class="admin-kpi-card">
+                <div class="admin-kpi-label">Learning Progress</div>
+                <div class="admin-kpi-value">{{ overall_progress_pct }}%</div>
+                <div class="admin-kpi-sub">{{ completed_ids | length }} / {{ all_lessons | length }} hub lessons</div>
+            </div>
+            <div class="admin-kpi-card">
+                <div class="admin-kpi-label">Quiz Performance</div>
+                <div class="admin-kpi-value">
+                    {% if avg_quiz_score is not none %}{{ avg_quiz_score }}%{% else %}&mdash;{% endif %}
+                </div>
+                <div class="admin-kpi-sub">{{ total_quiz_attempts }} total attempt(s)</div>
+            </div>
+            <div class="admin-kpi-card">
+                <div class="admin-kpi-label">Enrolled Courses</div>
+                <div class="admin-kpi-value">{{ enrolled_courses | length }}</div>
+                <div class="admin-kpi-sub">Published tracks</div>
+            </div>
+            <div class="admin-kpi-card">
+                <div class="admin-kpi-label">Domain XP</div>
+                <div class="admin-kpi-value">{{ cyber_xp.total_xp if cyber_xp else 0 }} XP</div>
+                <div class="admin-kpi-sub">{{ cyber_completed_count }} / 80 domain lessons</div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Enrolled Courses Breakdown -->
+<section class="admin-panel">
+    <h2 style="font-size:1.15rem; margin-bottom:0.9rem;">Enrolled Courses &amp; Completion</h2>
+    {% if enrolled_courses %}
+    <div class="admin-grid-2">
+        {% for item in enrolled_courses %}
+        <article class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+                <span class="topic-chip admin-badge-blue">{{ item.course.category }}</span>
+                <span class="mono" style="color:#00D9FF;">{{ item.completed_lessons }}/{{ item.total_lessons }} ({{ item.progress_pct }}%)</span>
+            </div>
+            <h3 style="font-size:1.05rem; margin-bottom:0.5rem;">{{ item.course.title }}</h3>
+            <div class="admin-chart-track">
+                <div class="admin-chart-fill" style="width: {{ item.progress_pct }}%;"></div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="empty-state">No published courses found.</p>
+    {% endif %}
+</section>
+
+<!-- Completed & Pending Lessons -->
+<section class="admin-panel">
+    <h2 style="font-size:1.12rem; margin-bottom:0.85rem;">Hub Lesson Completion Status</h2>
+    <div class="table-wrap">
+        <table class="cyber-table">
+            <thead>
+                <tr><th>Lesson</th><th>Topic</th><th>Course</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for l in all_lessons %}
+                <tr>
+                    <td>{{ l.title }}</td>
+                    <td>{{ l.topic }}</td>
+                    <td>{{ l.course.title if l.course else "Unassigned" }}</td>
+                    <td>
+                        {% if l.id in completed_ids %}
+                            <span class="status-pill status-done">Completed</span>
+                        {% else %}
+                            <span class="status-pill status-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="admin-grid-2">
+    <section class="admin-panel">
+        <h2 style="font-size:1.12rem; margin-bottom:0.85rem;">Quiz Attempts ({{ quiz_attempts | length }})</h2>
+        {% if quiz_attempts %}
+        <div class="table-wrap">
+            <table class="cyber-table">
+                <thead><tr><th>Topic</th><th>Score</th><th>%</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for qa in quiz_attempts %}
+                    <tr>
+                        <td>{{ qa.topic }}</td>
+                        <td class="mono">{{ qa.score }}/{{ qa.total_questions }}</td>
+                        <td class="mono" style="color:#00D9FF;">{{ qa.percentage }}%</td>
+                        <td class="mono" style="font-size:0.8rem;">{{ qa.attempted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="empty-state">No quiz attempts yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="admin-panel">
+        <h2 style="font-size:1.12rem; margin-bottom:0.85rem;">Recent Learning Activity</h2>
+        {% if recent_activity %}
+        <div class="table-wrap">
+            <table class="cyber-table">
+                <thead><tr><th>Type</th><th>Details</th><th>Outcome</th><th>Date (UTC)</th></tr></thead>
+                <tbody>
+                    {% for act in recent_activity %}
+                    <tr>
+                        <td><span class="topic-chip">{{ act.kind }}</span></td>
+                        <td>{{ act.detail }}</td>
+                        <td class="mono" style="color:#00D9FF;">{{ act.outcome }}</td>
+                        <td class="mono" style="font-size:0.8rem;">{{ act.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="empty-state">No recent learning activity recorded yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

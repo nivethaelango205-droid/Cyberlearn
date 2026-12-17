@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Module {{ module.module_number }}: {{ module.title }} | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="saas-workspace">
+        {% set active_tab = 'modules' %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div class="saas-main">
+            <div class="breadcrumb-row" style="margin-bottom:0;">
+                <a href="{{ url_for('cyber.modules_list') }}" class="auth-link">&larr; Back to All Modules</a>
+                <span class="topic-chip">{{ module.level }} &bull; {{ module.learning_path | capitalize }} Path</span>
+            </div>
+
+            <div class="dashboard-banner">
+                <div>
+                    <span class="section-kicker">MODULE {{ "%02d" | format(module.module_number) }}</span>
+                    <h1 class="dashboard-title">{{ module.title }}</h1>
+                    <p class="dashboard-subtitle">{{ module.description }}</p>
+                </div>
+                <div class="dashboard-banner-actions">
+                    <a href="{{ url_for('cyber.take_module_assessment', module_number=module.module_number) }}" class="btn btn-primary">
+                        Module Assessment ({{ assessment_count }} Qs) &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <div class="progress-panel">
+                <div class="progress-panel-head">
+                    <div>
+                        <h2 class="progress-panel-title">Module Lesson Progress</h2>
+                        <p class="progress-panel-sub">Lessons unlock sequentially as you complete each topic below.</p>
+                    </div>
+                    <span class="mono progress-pct-badge">{{ mod_summary.completion_pct }}%</span>
+                </div>
+                <div class="progress-track progress-track-lg">
+                    <div class="progress-fill-dynamic" style="width: {{ mod_summary.completion_pct }}%;"></div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Module {{ module.module_number }} Curriculum ({{ lesson_rows | length }} Lessons)</h3>
+                    {% if mod_summary.best_assessment_pct is not none %}
+                    <span class="status-pill status-done">Best Assessment: {{ mod_summary.best_assessment_pct }}%</span>
+                    {% endif %}
+                </div>
+
+                <ul class="recommended-list">
+                    {% for row in lesson_rows %}
+                    <li class="recommended-item">
+                        <div>
+                            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.3rem;">
+                                <span class="topic-chip">Lesson {{ row.lesson.lesson_number }}</span>
+                                <span class="mono" style="font-size:0.75rem; color:var(--text-muted);">{{ row.lesson.estimated_minutes }} min</span>
+                                {% if row.is_completed %}
+                                <span class="status-pill status-done">&#10003; Completed</span>
+                                {% elif row.is_unlocked %}
+                                <span class="status-pill status-pending">Unlocked</span>
+                                {% else %}
+                                <span class="status-pill status-wrong">Locked (Finish Lesson {{ row.lesson.lesson_number - 1 }})</span>
+                                {% endif %}
+                            </div>
+                            <h4>{{ row.lesson.title }}</h4>
+                            <p>{{ row.lesson.get_content().introduction }}</p>
+                        </div>
+
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; flex-shrink:0;">
+                            {% if row.is_unlocked %}
+                            <a href="{{ url_for('cyber.lesson_detail', slug=row.lesson.slug) }}" class="btn btn-primary btn-sm">
+                                {% if row.is_completed %}Review{% else %}Start Lesson{% endif %} &rarr;
+                            </a>
+                            <a href="{{ url_for('cyber.take_lesson_quiz', slug=row.lesson.slug) }}" class="btn btn-secondary btn-sm">
+                                Quiz (5 Qs)
+                            </a>
+                            {% else %}
+                            <span class="btn btn-secondary btn-sm" aria-disabled="true" style="opacity:0.55;">Locked</span>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

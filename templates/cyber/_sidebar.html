@@ -1,0 +1,42 @@
+<!-- Reusable Cybersecurity Domain Sidebar Navigation -->
+<aside class="saas-sidebar" aria-label="Cybersecurity domain navigation">
+    <div>
+        <span class="section-kicker">EXPLORE SKILLS</span>
+        <p style="font-weight: 800; font-size: 1.05rem;">Cybersecurity</p>
+        <p class="mono" style="font-size: 0.76rem; color: var(--text-muted);">
+            Beginner to Advanced
+        </p>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="{{ url_for('cyber.overview') }}" class="sidebar-link {% if active_tab == 'overview' %}is-active{% endif %}">Overview</a>
+        <a href="{{ url_for('cyber.learning_path', path_slug='beginner') }}" class="sidebar-link {% if active_tab == 'path_beginner' %}is-active{% endif %}">Beginner Path</a>
+        <a href="{{ url_for('cyber.learning_path', path_slug='intermediate') }}" class="sidebar-link {% if active_tab == 'path_intermediate' %}is-active{% endif %}">Intermediate Path</a>
+        <a href="{{ url_for('cyber.learning_path', path_slug='advanced') }}" class="sidebar-link {% if active_tab == 'path_advanced' %}is-active{% endif %}">Advanced Path</a>
+        <a href="{{ url_for('cyber.modules_list') }}" class="sidebar-link {% if active_tab == 'modules' %}is-active{% endif %}">All Modules</a>
+        <a href="{{ url_for('cyber.practice_zone') }}" class="sidebar-link {% if active_tab == 'practice' %}is-active{% endif %}">Practice Zone</a>
+        <a href="{{ url_for('cyber.quizzes_hub') }}" class="sidebar-link {% if active_tab == 'quizzes' %}is-active{% endif %}">Quizzes</a>
+        <a href="{{ url_for('cyber.achievements') }}" class="sidebar-link {% if active_tab == 'achievements' %}is-active{% endif %}">Achievements</a>
+        <a href="{{ url_for('cyber.my_progress') }}" class="sidebar-link {% if active_tab == 'progress' %}is-active{% endif %}">My Progress</a>
+    </nav>
+
+    <div class="sidebar-meta-card">
+        <span class="topic-chip" style="margin-bottom: 0.45rem;">XP &amp; STREAK</span>
+        {% if current_user.is_authenticated %}
+        <p style="font-weight: 800; font-size: 1.05rem; margin-bottom: 0.2rem;">
+            <span class="mono text-safe">{{ metrics.total_xp }} XP</span> &bull; {{ metrics.streak_days }}d Streak
+        </p>
+        <p style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0.6rem;">
+            {{ metrics.lessons_completed }} / {{ metrics.total_lessons }} lessons completed
+        </p>
+        <div class="progress-track">
+            <div class="progress-fill-dynamic" style="width: {{ metrics.overall_pct }}%;"></div>
+        </div>
+        {% else %}
+        <p style="color: var(--text-secondary); font-size: 0.82rem; margin-bottom: 0.7rem;">
+            Sign in to save XP, unlock lessons sequentially, and earn certificates.
+        </p>
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm btn-full">Login to Save Progress</a>
+        {% endif %}
+    </div>
+</aside>

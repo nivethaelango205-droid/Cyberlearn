@@ -1,0 +1,143 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Course Management | CYBERLEARN Admin{% endblock %}
+{% block topbar_title %}Cybersecurity Course Management{% endblock %}
+
+{% block content %}
+<div class="admin-grid-2" style="grid-template-columns: 1.05fr 1.65fr;">
+    <!-- Create Course Panel -->
+    <section class="admin-panel">
+        <span class="section-kicker" style="color:#00D9FF;">ADD NEW COURSE</span>
+        <h2 style="font-size:1.2rem; margin-bottom:0.9rem;">Create Cybersecurity Course</h2>
+
+        <form method="POST" action="{{ url_for('admin.create_course') }}" enctype="multipart/form-data" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="courseTitle">Course Title</label>
+                <input type="text" id="courseTitle" name="title" class="form-input" placeholder="e.g. Cloud Security Essentials" required>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label" for="courseCategory">Category</label>
+                    <select id="courseCategory" name="category" class="form-input">
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="courseLevel">Difficulty Level</label>
+                    <select id="courseLevel" name="level" class="form-input">
+                        {% for lv in levels %}
+                        <option value="{{ lv }}">{{ lv }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="courseDesc">Description</label>
+                <textarea id="courseDesc" name="description" class="form-input" rows="3" placeholder="Explain what students will master in this course..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="courseThumbUrl">Thumbnail URL (Optional)</label>
+                <input type="text" id="courseThumbUrl" name="thumbnail_url" class="form-input" placeholder="/static/images/hero-edtech-platform.svg">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="courseThumbFile">Or Upload Thumbnail Image (PNG/JPG/WEBP/SVG)</label>
+                <input type="file" id="courseThumbFile" name="thumbnail_file" class="form-input" accept=".png,.jpg,.jpeg,.webp,.svg">
+            </div>
+
+            <label class="checkbox-row" style="margin-bottom:0.5rem;">
+                <input type="checkbox" name="is_published" value="1" checked>
+                <span>Publish course immediately</span>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-full">+ Create Course</button>
+        </form>
+    </section>
+
+    <!-- Courses Table -->
+    <section class="admin-panel">
+        <div class="admin-toolbar" style="margin-bottom:1rem;">
+            <div>
+                <h1 style="font-family:var(--font-display); font-size:1.35rem;">All Courses ({{ courses | length }})</h1>
+            </div>
+            <form method="GET" action="{{ url_for('admin.courses_list') }}" class="admin-filter-form">
+                <input type="search" name="q" value="{{ search_q }}" class="form-input" placeholder="Search courses..." style="width:180px;">
+                <select name="category" class="form-input" style="width:auto;">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+            </form>
+        </div>
+
+        {% if courses %}
+        <div class="table-wrap">
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Category / Level</th>
+                        <th>Lessons</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in courses %}
+                    <tr>
+                        <td>
+                            <div style="display:flex; gap:0.7rem; align-items:center;">
+                                <img src="{{ c.thumbnail_url }}" alt="" class="admin-thumb-preview">
+                                <div>
+                                    <strong>{{ c.title }}</strong>
+                                    <p style="font-size:0.8rem; color:#9BAAC4; max-width:280px;">{{ c.description[:85] }}{% if c.description|length > 85 %}...{% endif %}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="topic-chip admin-badge-blue">{{ c.category }}</span>
+                            <div style="font-size:0.78rem; color:#C4C1D8; margin-top:0.25rem;">{{ c.level }}</div>
+                        </td>
+                        <td class="mono">{{ c.lessons | length }}</td>
+                        <td>
+                            <span class="status-pill {% if c.is_published %}status-done{% else %}status-pending{% endif %}">
+                                {{ "Published" if c.is_published else "Draft" }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="admin-action-row">
+                                <a href="{{ url_for('admin.edit_course', course_id=c.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST" action="{{ url_for('admin.toggle_course_publish', course_id=c.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-primary btn-sm">{{ "Unpublish" if c.is_published else "Publish" }}</button>
+                                </form>
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.delete_course', course_id=c.id) }}"
+                                    data-confirm="Delete course '{{ c.title }}'? Linked lessons will be unassigned cleanly rather than deleted."
+                                >
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="confirm_delete" value="yes">
+                                    <button type="submit" class="btn-danger-outline">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="empty-state">No courses found matching this filter.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

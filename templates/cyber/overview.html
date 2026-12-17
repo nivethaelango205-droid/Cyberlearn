@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Cybersecurity Learning Domain | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="saas-workspace">
+        {% set active_tab = 'overview' %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div class="saas-main">
+            <!-- Hero / Welcome Command Banner -->
+            <div class="dashboard-banner">
+                <div>
+                    <span class="section-kicker">EXPLORE SKILLS &rarr; CYBERSECURITY</span>
+                    <h1 class="dashboard-title">
+                        {% if current_user.is_authenticated %}
+                            Welcome back, <span class="gradient-text">{{ current_user.full_name }}</span>
+                        {% else %}
+                            Master <span class="gradient-text">Cybersecurity</span> From Zero
+                        {% endif %}
+                    </h1>
+                    <p class="dashboard-subtitle">
+                        10 beginner-to-advanced modules, 80 interactive step-by-step lessons, 500 quiz questions, safe labs, XP, badges, and certificates.
+                    </p>
+                </div>
+
+                <div class="dashboard-banner-actions">
+                    {% if metrics.next_lesson %}
+                    <a href="{{ url_for('cyber.lesson_detail', slug=metrics.next_lesson.slug) }}" class="btn btn-primary btn-cyber-glow">
+                        {% if current_user.is_authenticated and metrics.lessons_completed > 0 %}
+                            Continue Learning &rarr;
+                        {% else %}
+                            Start Lesson 1 &rarr;
+                        {% endif %}
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('cyber.practice_zone') }}" class="btn btn-secondary">
+                        Open Practice Zone
+                    </a>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="dashboard-stats-4">
+                <div class="stat-card">
+                    <span class="stat-label">Lessons Completed</span>
+                    <span class="stat-value mono text-blue">{{ metrics.lessons_completed }} / {{ metrics.total_lessons }}</span>
+                    <span class="stat-note">{{ metrics.overall_pct }}% domain complete</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Quizzes Attempted</span>
+                    <span class="stat-value mono">{{ metrics.total_quizzes }}</span>
+                    <span class="stat-note">Saved lesson &amp; module checks</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Average Quiz Score</span>
+                    <span class="stat-value mono text-safe">
+                        {% if metrics.avg_quiz_score is not none %}{{ metrics.avg_quiz_score }}%{% else %}&mdash;{% endif %}
+                    </span>
+                    <span class="stat-note">70%+ required to pass</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Streak &amp; XP</span>
+                    <span class="stat-value mono text-violet">{{ metrics.streak_days }}d &bull; {{ metrics.total_xp }} XP</span>
+                    <span class="stat-note">{{ metrics.earned_badges | length }} badge(s) earned</span>
+                </div>
+            </div>
+
+            <!-- Overall Progress Bar -->
+            <div class="progress-panel">
+                <div class="progress-panel-head">
+                    <div>
+                        <h2 class="progress-panel-title">Overall Cybersecurity Mastery</h2>
+                        <p class="progress-panel-sub">Progress across all 10 modules and 80 beginner-to-advanced lessons.</p>
+                    </div>
+                    <span class="mono progress-pct-badge">{{ metrics.overall_pct }}%</span>
+                </div>
+                <div class="progress-track progress-track-lg">
+                    <div class="progress-fill-dynamic" style="width: {{ metrics.overall_pct }}%;"></div>
+                </div>
+            </div>
+
+            <!-- Three Learning Paths -->
+            <div class="dashboard-block">
+                <div class="block-header">
+                    <h2 class="section-title" style="margin-bottom:0;">Three Structured Learning Paths</h2>
+                    <a href="{{ url_for('cyber.modules_list') }}" class="panel-link">Browse All 10 Modules &rarr;</a>
+                </div>
+
+                <div class="steps-grid">
+                    {% for path in metrics.path_summaries %}
+                    <article class="panel-card" style="display:flex; flex-direction:column; gap:0.75rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                            <span class="topic-chip">{{ path.level | upper }}</span>
+                            <span class="mono" style="font-size:0.78rem; color:var(--accent-violet);">{{ path.completion_pct }}%</span>
+                        </div>
+                        <h3 style="font-size:1.12rem;">{{ path.title }}</h3>
+                        <p style="font-size:0.88rem; color:var(--text-secondary); flex:1;">{{ path.description }}</p>
+                        <div class="progress-track">
+                            <div class="progress-fill-dynamic" style="width: {{ path.completion_pct }}%;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.25rem;">
+                            <span class="mono" style="font-size:0.77rem; color:var(--text-muted);">{{ path.completed_lessons }}/{{ path.total_lessons }} lessons</span>
+                            <a href="{{ url_for('cyber.learning_path', path_slug=path.slug) }}" class="btn btn-primary btn-sm">
+                                Open Path &rarr;
+                            </a>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recommended Next Lesson, Earned Badges & Recent Topics -->
+            <div class="dashboard-two-col">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h3>Recommended Next Lesson</h3>
+                        <a href="{{ url_for('cyber.my_progress') }}" class="panel-link">Full Progress &rarr;</a>
+                    </div>
+                    {% if metrics.next_lesson %}
+                        <span class="topic-chip">Module {{ metrics.next_lesson.module.module_number }} &bull; Lesson {{ metrics.next_lesson.lesson_number }}</span>
+                        <h4 style="font-size:1.12rem; margin:0.65rem 0 0.35rem;">{{ metrics.next_lesson.title }}</h4>
+                        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+                            {{ metrics.next_lesson.get_content().introduction }}
+                        </p>
+                        <a href="{{ url_for('cyber.lesson_detail', slug=metrics.next_lesson.slug) }}" class="btn btn-primary btn-sm">
+                            Open Lesson ({{ metrics.next_lesson.estimated_minutes }} min) &rarr;
+                        </a>
+                    {% else %}
+                        <p class="empty-state">All lessons ready in curriculum.</p>
+                    {% endif %}
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h3>Recently Completed &amp; Badges</h3>
+                        <a href="{{ url_for('cyber.achievements') }}" class="panel-link">All Achievements &rarr;</a>
+                    </div>
+                    {% if metrics.earned_badges %}
+                        <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.95rem;">
+                            {% for b in metrics.earned_badges[:6] %}
+                            <span class="status-pill status-done">&#9733; {{ b.badge_title }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="color:var(--text-muted); font-size:0.86rem; margin-bottom:0.85rem;">Complete Module 1 or pass quizzes to unlock your first achievement badges!</p>
+                    {% endif %}
+
+                    {% if metrics.recently_completed_lessons %}
+                        <ul class="activity-list">
+                            {% for item in metrics.recently_completed_lessons[:4] %}
+                            <li class="activity-item">
+                                <span>{{ item.lesson.title }}</span>
+                                <span class="mono text-safe" style="font-size:0.75rem;">&#10003; Done</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="empty-state">No completed Cybersecurity lessons yet—launch Lesson 1 to begin earning XP!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

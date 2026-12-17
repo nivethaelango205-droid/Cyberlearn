@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | CYBERLEARN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='11.0') }}">
+</head>
+<body class="admin-body">
+    <section class="auth-portal-section" style="min-height:100vh; display:flex; align-items:center; padding:2rem 1rem;">
+        <div class="auth-split-shell container" style="max-width:1040px;">
+            <aside class="auth-visual-panel" style="background:linear-gradient(145deg,#071024,#18143A);">
+                <div class="auth-visual-media">
+                    <img src="{{ url_for('static', filename='images/login-cyber-shield.svg') }}" alt="CyberLearn Administrator Security Shield" class="auth-hero-img">
+                    <div class="auth-visual-overlay"></div>
+                </div>
+                <div class="auth-visual-content">
+                    <div class="visual-brand-row">
+                        <span class="brand-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </span>
+                        <div>
+                            <span class="brand-text">CYBER<span class="brand-accent">LEARN</span></span>
+                            <p class="visual-tagline">Learn Smart. Stay Safe. Be Cyber Aware.</p>
+                        </div>
+                    </div>
+                    <div class="visual-copy-box">
+                        <span class="section-kicker" style="color:#00D9FF;">RESTRICTED ADMIN GATE</span>
+                        <h2 class="visual-heading">Authorized Platform Governance</h2>
+                        <p class="visual-subtext">
+                            Manage student accounts, cybersecurity courses, lessons, quizzes, safe awareness labs, and live PostgreSQL progress reports.
+                        </p>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="auth-card auth-card-animated">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack" style="margin:0 0 1rem;" aria-live="polite">
+                            {% for category, message in messages %}
+                                <div class="flash-alert flash-{{ category }}" role="alert">
+                                    <span class="flash-badge">{{ category | upper }}</span>
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <div class="auth-header">
+                    <span class="section-kicker" style="color:#00D9FF;">ADMINISTRATOR SIGN IN</span>
+                    <h1 class="auth-title">Admin <span class="gradient-text">Control Portal</span></h1>
+                    <p class="auth-subtitle">
+                        Sign in using authorized administrator credentials stored securely in Neon PostgreSQL.
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin.login') }}" class="auth-form" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+                    <div class="form-group">
+                        <label for="admin_email" class="form-label">Administrator Email</label>
+                        <input
+                            type="email"
+                            id="admin_email"
+                            name="email"
+                            class="form-input {% if errors.email %}is-invalid{% endif %}"
+                            value="{{ email_value | default('') }}"
+                            placeholder="admin@cyberlearn.example"
+                            autocomplete="email"
+                            required
+                        >
+                        {% if errors.email %}<p class="field-error" role="alert">{{ errors.email }}</p>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="admin_password" class="form-label">Administrator Password</label>
+                        <div class="password-wrapper">
+                            <input
+                                type="password"
+                                id="admin_password"
+                                name="password"
+                                class="form-input {% if errors.password %}is-invalid{% endif %}"
+                                placeholder="Enter administrator password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button type="button" class="toggle-password" id="toggleAdminPw" aria-label="Show password">Show</button>
+                        </div>
+                        {% if errors.password %}<p class="field-error" role="alert">{{ errors.password }}</p>{% endif %}
+                    </div>
+
+                    <div class="auth-row-between">
+                        <label class="checkbox-row">
+                            <input type="checkbox" name="remember_me" value="1">
+                            <span>Keep admin session active</span>
+                        </label>
+                        <a href="{{ url_for('home') }}" class="auth-link">&larr; Public Site</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full btn-cyber-glow">
+                        Authenticate Admin Session &rarr;
+                    </button>
+                </form>
+
+                <p class="auth-footer-text" style="font-size:0.84rem; color:#9390A8;">
+                    Admin registration is disabled publicly for security. First-time administrators must be provisioned on the server via <code>create_admin.py</code>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const btn = document.getElementById("toggleAdminPw");
+        const input = document.getElementById("admin_password");
+        if (btn && input) {
+            btn.addEventListener("click", () => {
+                const isHidden = input.type === "password";
+                input.type = isHidden ? "text" : "password";
+                btn.textContent = isHidden ? "Hide" : "Show";
+            });
+        }
+    });
+    </script>
+</body>
+</html>

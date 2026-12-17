@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ path_data.title }} | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="saas-workspace">
+        {% set active_tab = 'path_' + path_data.slug %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div class="saas-main">
+            <div class="dashboard-banner">
+                <div>
+                    <span class="section-kicker">LEARNING PATH &bull; {{ path_data.level | upper }}</span>
+                    <h1 class="dashboard-title">{{ path_data.title }}</h1>
+                    <p class="dashboard-subtitle">{{ path_data.description }} {{ path_data.outcome }}</p>
+                </div>
+
+                <div class="dashboard-banner-actions">
+                    {% if path_data.certificate_unlocked %}
+                    <a href="{{ url_for('cyber.certificate', path_slug=path_data.slug) }}" class="btn btn-primary btn-cyber-glow">
+                        View Certificate &rarr;
+                    </a>
+                    {% else %}
+                    <span class="status-pill status-pending">{{ path_data.completed_lessons }} / {{ path_data.total_lessons }} Lessons Done</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="progress-panel">
+                <div class="progress-panel-head">
+                    <div>
+                        <h2 class="progress-panel-title">Path Completion Tracker</h2>
+                        <p class="progress-panel-sub">Complete every module below to unlock the <strong>{{ path_data.badge_title }}</strong> certificate.</p>
+                    </div>
+                    <span class="mono progress-pct-badge">{{ path_data.completion_pct }}%</span>
+                </div>
+                <div class="progress-track progress-track-lg">
+                    <div class="progress-fill-dynamic" style="width: {{ path_data.completion_pct }}%;"></div>
+                </div>
+            </div>
+
+            <div class="tracks-grid">
+                {% for ms in path_data.modules_list %}
+                <article class="track-card">
+                    <div class="course-thumb">
+                        <span class="track-badge">MODULE {{ ms.module.module_number }}</span>
+                        <span class="track-meta">{{ ms.module.level }} &bull; {{ ms.module.estimated_minutes }} min</span>
+                    </div>
+                    <h2 class="track-title">{{ ms.module.title }}</h2>
+                    <p class="track-desc">{{ ms.module.description }}</p>
+
+                    <div class="course-instructor-row">
+                        <span>{{ ms.completed_lessons }} / {{ ms.total_lessons }} lessons completed</span>
+                        <span class="mono text-safe">{{ ms.completion_pct }}%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill-dynamic" style="width: {{ ms.completion_pct }}%;"></div>
+                    </div>
+
+                    <div class="lesson-card-actions">
+                        <a href="{{ url_for('cyber.module_detail', module_number=ms.module.module_number) }}" class="btn btn-primary btn-sm">
+                            Explore Module &rarr;
+                        </a>
+                        <a href="{{ url_for('cyber.take_module_assessment', module_number=ms.module.module_number) }}" class="btn btn-secondary btn-sm">
+                            Module Quiz
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

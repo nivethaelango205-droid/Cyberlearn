@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 Access Denied | CYBERLEARN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='11.0') }}">
+</head>
+<body class="admin-body" style="display:flex; align-items:center; justify-content:center; min-height:100vh; padding:1.5rem;">
+    <article class="admin-panel" style="max-width:520px; width:100%; text-align:center; padding:2rem;">
+        <span class="section-kicker" style="color:#F472B6;">HTTP 403 &bull; ACCESS DENIED</span>
+        <h1 style="font-family:var(--font-display); font-size:1.65rem; margin:0.5rem 0;">Administrator Privileges Required</h1>
+        <p style="color:#C4C1D8; margin-bottom:1.5rem;">
+            Student accounts cannot access the CyberLearn Admin Control Center. Please return to your Student Dashboard.
+        </p>
+        <div class="admin-action-row" style="justify-content:center;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Return to Student Dashboard</a>
+            <a href="{{ url_for('home') }}" class="btn btn-secondary btn-sm">Homepage</a>
+        </div>
+    </article>
+</body>
+</html>

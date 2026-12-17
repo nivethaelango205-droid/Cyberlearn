@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Cybersecurity Quizzes | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="saas-workspace">
+        {% set active_tab = 'quizzes' %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div class="saas-main">
+            <div class="page-header-row" style="margin-bottom:0.25rem;">
+                <div>
+                    <span class="section-kicker">MULTI-FORMAT QUIZ CENTER</span>
+                    <h1 class="page-title">Module Assessments &amp; Knowledge Checks</h1>
+                    <p class="section-subtitle">
+                        MCQ, True/False, Fill in the Blanks, Match the Following, and Scenario questions. Pass threshold: <strong>70%</strong>. Retake anytime!
+                    </p>
+                </div>
+                <a href="{{ url_for('cyber.my_progress') }}" class="btn btn-secondary btn-sm">My Quiz History &rarr;</a>
+            </div>
+
+            <div class="lessons-grid">
+                {% for ms in metrics.module_summaries %}
+                <article class="lesson-card">
+                    <div class="course-thumb">
+                        <span class="topic-chip">MODULE {{ ms.module.module_number }}</span>
+                        <span class="status-pill status-pending">10 Questions</span>
+                    </div>
+                    <h2 class="lesson-card-title">{{ ms.module.title }} Assessment</h2>
+                    <p class="lesson-card-desc">{{ ms.module.description }}</p>
+                    <div class="quiz-meta-row mono">
+                        <span>Level: {{ ms.module.level }}</span>
+                        <span>Best: {% if ms.best_assessment_pct is not none %}<strong class="text-safe">{{ ms.best_assessment_pct }}%</strong>{% else %}&mdash;{% endif %}</span>
+                    </div>
+                    <div class="lesson-card-actions">
+                        <a href="{{ url_for('cyber.take_module_assessment', module_number=ms.module.module_number) }}" class="btn btn-primary btn-sm">
+                            {% if ms.best_assessment_pct is not none %}Retake Assessment{% else %}Start Assessment{% endif %} &rarr;
+                        </a>
+                        <a href="{{ url_for('cyber.module_detail', module_number=ms.module.module_number) }}" class="btn btn-secondary btn-sm">Lessons</a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+
+            <div class="history-section">
+                <h2 class="section-title">Recent Saved Quiz Attempts</h2>
+                {% if metrics.recent_attempts %}
+                <div class="table-wrap">
+                    <table class="cyber-table">
+                        <thead>
+                            <tr>
+                                <th>Scope</th>
+                                <th>Module</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for qa in metrics.recent_attempts %}
+                            <tr>
+                                <td>{{ qa.scope | capitalize }}</td>
+                                <td>Module {{ qa.module_id }}</td>
+                                <td class="mono">{{ qa.score }} / {{ qa.total_questions }}</td>
+                                <td class="mono">{{ qa.percentage }}%</td>
+                                <td>
+                                    {% if qa.passed %}
+                                    <span class="status-pill status-done">&#10003; Passed</span>
+                                    {% else %}
+                                    <span class="status-pill status-wrong">&#10005; Revise</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="panel-card">
+                    <p class="empty-state">No Cybersecurity quizzes submitted yet. Choose any module assessment above to begin!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

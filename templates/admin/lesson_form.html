@@ -1,0 +1,92 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Edit Lesson' if lesson else 'Create Lesson' }} | CYBERLEARN Admin{% endblock %}
+{% block topbar_title %}{{ 'Edit Lesson' if lesson else 'Create New Lesson' }}{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <a href="{{ url_for('admin.lessons_list') }}" class="btn btn-secondary btn-sm">&larr; Back to Lessons</a>
+    {% if lesson %}
+    <a href="{{ url_for('admin.preview_lesson', lesson_id=lesson.id) }}" class="btn btn-secondary btn-sm">Preview Lesson &rarr;</a>
+    {% endif %}
+</div>
+
+<section class="admin-panel" style="max-width:860px;">
+    <h1 style="font-family:var(--font-display); font-size:1.45rem; margin-bottom:1rem;">
+        {{ 'Edit Lesson Content' if lesson else 'Create Cybersecurity Lesson' }}
+    </h1>
+
+    <form method="POST" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row-2">
+            <div class="form-group">
+                <label class="form-label" for="lessonTitle">Lesson Title</label>
+                <input type="text" id="lessonTitle" name="title" value="{{ lesson.title if lesson else '' }}" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="lessonTopic">Topic Category</label>
+                <input type="text" id="lessonTopic" name="topic" value="{{ lesson.topic if lesson else '' }}" class="form-input" placeholder="e.g. Phishing & Social Engineering" required>
+            </div>
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-group">
+                <label class="form-label" for="lessonCourse">Assign to Course</label>
+                <select id="lessonCourse" name="course_id" class="form-input">
+                    <option value="">-- Unassigned --</option>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}" {% if lesson and lesson.course_id == c.id %}selected{% endif %}>{{ c.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label" for="lessonLevel">Difficulty</label>
+                    <select id="lessonLevel" name="difficulty" class="form-input">
+                        {% for lv in levels %}
+                        <option value="{{ lv }}" {% if lesson and lesson.difficulty == lv %}selected{% endif %}>{{ lv }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="lessonMins">Est. Minutes</label>
+                    <input type="number" id="lessonMins" name="estimated_minutes" min="3" max="180" value="{{ lesson.estimated_minutes if lesson else 15 }}" class="form-input">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="lessonDesc">Short Description</label>
+            <textarea id="lessonDesc" name="description" class="form-input" rows="2" required>{{ lesson.description if lesson else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="lessonIntro">Lesson Introduction</label>
+            <textarea id="lessonIntro" name="introduction" class="form-input" rows="3">{{ sections.introduction }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="lessonExplain">Main Learning Content / Explanation</label>
+            <textarea id="lessonExplain" name="explanation" class="form-input" rows="5">{{ sections.explanation }}</textarea>
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-group">
+                <label class="form-label" for="lessonTips">Safety Tips (One per line)</label>
+                <textarea id="lessonTips" name="safety_tips" class="form-input" rows="4">{{ sections.safety_tips | join('\n') }}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="lessonPoints">Key Takeaways (One per line)</label>
+                <textarea id="lessonPoints" name="key_points" class="form-input" rows="4">{{ sections.key_points | join('\n') }}</textarea>
+            </div>
+        </div>
+
+        <label class="checkbox-row" style="margin-bottom:0.75rem;">
+            <input type="checkbox" name="is_published" value="1" {% if (lesson and lesson.is_published) or not lesson %}checked{% endif %}>
+            <span>Publish lesson for students</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary">{{ 'Update Lesson' if lesson else 'Create Lesson' }}</button>
+    </form>
+</section>
+{% endblock %}

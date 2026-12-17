@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Cybersecurity Achievements &amp; Badges | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="saas-workspace">
+        {% set active_tab = 'achievements' %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div class="saas-main">
+            <div class="dashboard-banner">
+                <div>
+                    <span class="section-kicker">GAMIFICATION &amp; CERTIFICATES</span>
+                    <h1 class="dashboard-title">Badges, XP &amp; Milestones</h1>
+                    <p class="dashboard-subtitle">
+                        Earn XP from lessons, passed quizzes, and safe Practice Zone activities. Complete any learning path to unlock its certificate!
+                    </p>
+                </div>
+                <div class="dashboard-banner-actions">
+                    <span class="topic-chip">{{ metrics.total_xp }} XP</span>
+                    <span class="status-pill status-done">{{ metrics.streak_days }} Day Streak</span>
+                </div>
+            </div>
+
+            <!-- Learning Path Certificates -->
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Learning Path Certificates</h3>
+                    <span class="mono text-muted" style="font-size:0.82rem;">Complete 100% of a path to unlock</span>
+                </div>
+                <div class="steps-grid">
+                    {% for path in metrics.path_summaries %}
+                    <div class="step-card">
+                        <div class="step-head">
+                            <span class="topic-chip">{{ path.level | upper }}</span>
+                            {% if path.certificate_unlocked %}
+                            <span class="status-pill status-done">&#10003; Unlocked</span>
+                            {% else %}
+                            <span class="status-pill status-pending">{{ path.completion_pct }}%</span>
+                            {% endif %}
+                        </div>
+                        <h3>{{ path.badge_title }}</h3>
+                        <p style="font-size:0.86rem; color:var(--text-secondary); flex:1;">
+                            {{ path.completed_lessons }} of {{ path.total_lessons }} lessons completed.
+                        </p>
+                        {% if path.certificate_unlocked %}
+                        <a href="{{ url_for('cyber.certificate', path_slug=path.slug) }}" class="btn btn-primary btn-sm">Open Certificate &rarr;</a>
+                        {% else %}
+                        <a href="{{ url_for('cyber.learning_path', path_slug=path.slug) }}" class="btn btn-secondary btn-sm">Continue Path</a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Achievement Badges Catalog -->
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Achievement Badges ({{ metrics.earned_badges | length }} / {{ badge_catalog | length }} Earned)</h3>
+                </div>
+                <div class="achievements-grid">
+                    {% for b in badge_catalog %}
+                    {% set is_earned = b.slug in metrics.earned_badge_slugs %}
+                    <article class="achievement-card" style="{% if is_earned %}border-color: var(--highlight-fuchsia);{% else %}opacity:0.78;{% endif %}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem;">
+                            <span class="topic-chip">+{{ b.xp_reward }} XP</span>
+                            {% if is_earned %}
+                            <span class="status-pill status-done">&#9733; Earned</span>
+                            {% else %}
+                            <span class="status-pill status-pending">Locked</span>
+                            {% endif %}
+                        </div>
+                        <h4 style="font-size:1.05rem; margin-bottom:0.3rem;">{{ b.title }}</h4>
+                        <p style="font-size:0.86rem; color:var(--text-secondary);">{{ b.description }}</p>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Privacy-Conscious Progress Leaderboard -->
+            <div class="panel-card">
+                <div class="panel-head">
+                    <h3>Academy XP Leaderboard (Privacy-Safe Display Names)</h3>
+                    <span class="status-pill status-pending">No emails shown</span>
+                </div>
+                {% if metrics.leaderboard %}
+                <div class="table-wrap">
+                    <table class="cyber-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Learner</th>
+                                <th>Department</th>
+                                <th>Streak</th>
+                                <th>Total XP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in metrics.leaderboard %}
+                            <tr>
+                                <td class="mono">#{{ row.rank }}</td>
+                                <td>
+                                    <strong>{{ row.display_name }}</strong>
+                                    {% if row.is_current_user %}<span class="topic-chip" style="margin-left:0.35rem;">YOU</span>{% endif %}
+                                </td>
+                                <td>{{ row.department }}</td>
+                                <td class="mono">{{ row.streak_days }}d</td>
+                                <td class="mono text-safe"><strong>{{ row.total_xp }} XP</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="empty-state">Complete lessons or quizzes to appear on the XP leaderboard!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

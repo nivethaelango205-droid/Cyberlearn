@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Cybersecurity Courses | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section container">
+    <div class="page-header-row">
+        <div>
+            <span class="section-kicker">POSTGRESQL CURRICULUM</span>
+            <h1 class="page-title">Cybersecurity Courses</h1>
+            <p class="section-subtitle">
+                Explore structured cybersecurity courses, inspect linked study guides, and track per-course lesson completion in Neon PostgreSQL.
+            </p>
+        </div>
+
+        <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+            <a href="{{ url_for('lessons') }}" class="btn btn-secondary btn-sm">Browse All Lessons</a>
+            <a href="{{ url_for('study_materials') }}" class="btn btn-primary btn-sm">Study Materials &rarr;</a>
+        </div>
+    </div>
+
+    {% if categories %}
+    <div class="filter-pills" style="margin-bottom: 1.5rem;" role="navigation" aria-label="Filter courses by category">
+        <a href="{{ url_for('student_courses') }}" class="filter-pill {% if not selected_category %}active{% endif %}">All Categories</a>
+        {% for cat in categories %}
+        <a href="{{ url_for('student_courses', category=cat) }}" class="filter-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if course_cards %}
+    <div class="lessons-grid">
+        {% for item in course_cards %}
+        {% set c = item.course %}
+        <article class="lesson-card">
+            <div class="course-thumb">
+                <span class="topic-chip">{{ c.category }}</span>
+                <span class="status-pill status-pending">{{ c.level }}</span>
+            </div>
+
+            <div class="hero-edtech-frame" style="padding:0.4rem; margin-bottom:0.8rem; animation:none;">
+                <img src="{{ c.thumbnail_url }}" alt="{{ c.title }}" style="max-height:150px; object-fit:cover; border-radius:10px; width:100%;">
+            </div>
+
+            <h2 class="lesson-card-title">{{ c.title }}</h2>
+            <p class="lesson-card-desc">{{ c.description }}</p>
+
+            <div class="course-instructor-row">
+                <span>{{ item.completed_lessons }} / {{ item.total_lessons }} lessons done</span>
+                <span class="mono text-safe">{{ item.completion_pct }}%</span>
+            </div>
+            <div class="progress-track" style="margin-bottom:0.85rem;">
+                <div class="progress-fill-dynamic" style="width: {{ item.completion_pct }}%;"></div>
+            </div>
+
+            {% if item.lessons %}
+            <div style="margin-bottom:0.9rem;">
+                <span class="section-kicker" style="font-size:0.68rem;">INCLUDED LESSONS</span>
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:0.35rem; margin-top:0.35rem;">
+                    {% for l in item.lessons %}
+                    <li style="font-size:0.86rem; display:flex; justify-content:space-between; gap:0.5rem;">
+                        <a href="{{ url_for('lesson_detail', lesson_id=l.id) }}" class="auth-link">{{ l.title }}</a>
+                        <span class="mono" style="font-size:0.75rem; color:{% if l.id in completed_ids %}var(--highlight-fuchsia){% else %}var(--text-muted){% endif %};">
+                            {% if l.id in completed_ids %}&#10003; Done{% else %}{{ l.estimated_minutes }}m{% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="lesson-card-actions">
+                <a href="{{ url_for('lessons', course_id=c.id) }}" class="btn btn-primary btn-sm">Open Course Lessons &rarr;</a>
+                {% if item.materials %}
+                <a href="{{ url_for('study_materials', course_id=c.id) }}" class="btn btn-secondary btn-sm">
+                    Materials ({{ item.materials | length }})
+                </a>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel-card">
+        <p class="empty-state">No published courses available yet.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

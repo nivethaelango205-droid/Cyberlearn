@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} | Module {{ module.module_number }} | CYBERLEARN{% endblock %}
+
+{% block content %}
+<section class="section-tight container">
+    <div class="learning-studio-grid">
+        {% set active_tab = 'modules' %}
+        {% include "cyber/_sidebar.html" %}
+
+        <div>
+            <div class="breadcrumb-row">
+                <a href="{{ url_for('cyber.module_detail', module_number=module.module_number) }}" class="auth-link">
+                    &larr; Module {{ module.module_number }}: {{ module.title }}
+                </a>
+                <div class="lesson-badges">
+                    <span class="topic-chip">Lesson {{ lesson.lesson_number }}</span>
+                    <span class="status-pill status-pending">{{ lesson.level }}</span>
+                    <span class="status-pill status-pending">{{ lesson.estimated_minutes }} min</span>
+                    {% if is_completed %}
+                    <span class="status-pill status-done">&#10003; Completed</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 1-3: Topic Title, Difficulty, Duration + 4: Introduction -->
+            <div class="lesson-hero-card">
+                <span class="section-kicker">MODULE {{ "%02d" | format(module.module_number) }} &bull; {{ module.learning_path | upper }} PATH</span>
+                <h1 class="page-title">{{ lesson.title }}</h1>
+                <p class="lesson-lead">{{ content.introduction }}</p>
+            </div>
+
+            <!-- 9: Visual Concept Diagram Card -->
+            <article class="panel-card" style="margin-bottom: 1.35rem;">
+                <div class="panel-head" style="margin-bottom: 0.75rem;">
+                    <div>
+                        <span class="section-kicker">CONCEPT ARCHITECTURE</span>
+                        <h2 class="lesson-subhead" style="margin-bottom: 0;">Visual Security Diagram</h2>
+                    </div>
+                    <span class="topic-chip">{{ module.title }}</span>
+                </div>
+                <div style="background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1rem;">
+                    <svg viewBox="0 0 680 130" width="100%" height="130" role="img" aria-label="Visual diagram illustrating {{ lesson.title }}">
+                        <defs>
+                            <linearGradient id="diagGrad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#6366F1"/>
+                                <stop offset="55%" stop-color="#8B5CF6"/>
+                                <stop offset="100%" stop-color="#E879F9"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="16" y="24" width="175" height="82" rx="14" fill="#191925" stroke="#8B5CF6" stroke-width="1.8"/>
+                        <text x="103" y="58" fill="#A78BFA" font-size="11" font-family="monospace" text-anchor="middle">01 CONCEPT</text>
+                        <text x="103" y="80" fill="#FFFFFF" font-size="12.5" font-weight="700" text-anchor="middle">Identify Risk</text>
+
+                        <line x1="191" y1="65" x2="251" y2="65" stroke="url(#diagGrad)" stroke-width="2.5" stroke-dasharray="5 4"/>
+                        <polygon points="248,59 260,65 248,71" fill="#E879F9"/>
+
+                        <rect x="260" y="24" width="175" height="82" rx="14" fill="#29243D" stroke="#E879F9" stroke-width="1.8"/>
+                        <text x="347" y="58" fill="#E879F9" font-size="11" font-family="monospace" text-anchor="middle">02 DEFENSE</text>
+                        <text x="347" y="80" fill="#FFFFFF" font-size="12.5" font-weight="700" text-anchor="middle">Apply Safe Control</text>
+
+                        <line x1="435" y1="65" x2="495" y2="65" stroke="url(#diagGrad)" stroke-width="2.5" stroke-dasharray="5 4"/>
+                        <polygon points="492,59 504,65 492,71" fill="#E879F9"/>
+
+                        <rect x="504" y="24" width="160" height="82" rx="14" fill="#332D4D" stroke="#A78BFA" stroke-width="1.8"/>
+                        <text x="584" y="58" fill="#C4C1D8" font-size="11" font-family="monospace" text-anchor="middle">03 OUTCOME</text>
+                        <text x="584" y="80" fill="#FFFFFF" font-size="12.5" font-weight="700" text-anchor="middle">Protected System</text>
+                    </svg>
+                </div>
+            </article>
+
+            <!-- 5-8 & 10-12: Full Lesson Content Grid -->
+            <div class="lesson-sections-grid">
+                <article class="panel-card panel-card-wide">
+                    <span class="section-kicker">CLEAR CONCEPT EXPLANATION</span>
+                    <h2 class="lesson-subhead">Understanding {{ lesson.title }}</h2>
+                    <p class="lesson-prose">{{ content.explanation }}</p>
+                </article>
+
+                <article class="panel-card">
+                    <span class="section-kicker">IMPORTANT DEFINITIONS</span>
+                    <h2 class="lesson-subhead">Key Terms Explained</h2>
+                    <dl class="profile-details-list">
+                        {% for item in content.definitions %}
+                        <div class="profile-detail-row" style="flex-direction:column; gap:0.2rem;">
+                            <dt style="color:var(--accent-violet); font-weight:700;">{{ item.term }}</dt>
+                            <dd style="text-align:left; font-weight:400; color:var(--text-secondary);">{{ item.definition }}</dd>
+                        </div>
+                        {% endfor %}
+                    </dl>
+                </article>
+
+                <article class="panel-card">
+                    <span class="section-kicker">KEY POINTS</span>
+                    <h2 class="lesson-subhead">Essential Takeaways</h2>
+                    <ul class="lesson-bullet-list">
+                        {% for kp in content.key_points %}
+                        <li>{{ kp }}</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+
+                <article class="panel-card">
+                    <span class="section-kicker">REAL-WORLD EXAMPLES</span>
+                    <h2 class="lesson-subhead">Scenarios in Everyday Tech</h2>
+                    <ul class="lesson-bullet-list">
+                        {% for ex in content.real_world_examples %}
+                        <li>{{ ex }}</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+
+                <article class="panel-card">
+                    <span class="section-kicker">PRACTICAL APPLICATIONS</span>
+                    <h2 class="lesson-subhead">What You Can Do Today</h2>
+                    <ul class="lesson-bullet-list">
+                        {% for app_tip in content.practical_applications %}
+                        <li>{{ app_tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+
+                <article class="panel-card panel-card-wide" style="border-color: rgba(244, 114, 182, 0.4);">
+                    <span class="section-kicker" style="color: var(--status-alert);">COMMON MISTAKES TO AVOID</span>
+                    <h2 class="lesson-subhead">Watch Out For These Traps</h2>
+                    <ul class="lesson-bullet-list">
+                        {% for mistake in content.common_mistakes %}
+                        <li>{{ mistake }}</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+
+                <article class="panel-card panel-card-wide" style="background: var(--grad-hero);">
+                    <span class="section-kicker">LESSON SUMMARY</span>
+                    <h2 class="lesson-subhead">Quick Recap</h2>
+                    <p class="lesson-prose">{{ content.summary }}</p>
+                </article>
+            </div>
+
+            <!-- Interactive Safe Embedded Tool for Module 3 & Module 4 -->
+            {% if module.interactive_tool == 'password_checker' %}
+            <article class="panel-card" style="margin-bottom: 1.5rem; border-color: var(--border-purple);">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">SAFE INTERACTIVE ACTIVITY &bull; LOCAL BROWSER ONLY</span>
+                        <h3>Educational Password Strength Checker</h3>
+                    </div>
+                    <span class="status-pill status-done">Never Sent or Stored</span>
+                </div>
+                <p class="section-subtitle" style="margin-bottom: 0.9rem;">
+                    Test sample passphrases (never enter your real personal banking/email password!). Everything runs strictly in local browser memory.
+                </p>
+                <div class="form-group">
+                    <label for="eduPasswordCheckerInput" class="form-label">Sample Test Password / Passphrase</label>
+                    <input type="text" id="eduPasswordCheckerInput" class="form-input" placeholder="Try: Velvet-Lantern-92-Comet! vs Summer2026" autocomplete="off">
+                </div>
+                <div class="progress-track" style="margin: 0.85rem 0 0.5rem;">
+                    <div class="progress-fill-dynamic" id="eduPwBar" style="width: 0%;"></div>
+                </div>
+                <p class="mono" id="eduPwFeedback" style="font-size:0.84rem; color:var(--accent-violet);">Enter sample text above to inspect length, variety, and pattern safety.</p>
+            </article>
+            {% elif module.interactive_tool == 'phishing_spotter' %}
+            <article class="panel-card" style="margin-bottom: 1.5rem; border-color: var(--border-purple);">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">SAFE INTERACTIVE PRACTICE</span>
+                        <h3>Fictional Phishing Spotter</h3>
+                    </div>
+                    <a href="{{ url_for('cyber.practice_zone') }}#phishing-lab" class="btn btn-secondary btn-sm">Open Full 6-Case Lab &rarr;</a>
+                </div>
+                <p class="section-subtitle">
+                    Practice inspecting sender domains, SMS delivery lures, gift card requests, and suspicious attachments safely using `.example` scenarios in our Practice Zone.
+                </p>
+            </article>
+            {% endif %}
+
+            <!-- 13: Five-Question Knowledge Check (Interactive Form Submitting to Quiz Grader) -->
+            {% if questions %}
+            <article class="panel-card" style="margin-bottom: 1.5rem;">
+                <div class="panel-head">
+                    <div>
+                        <span class="section-kicker">FIVE-QUESTION KNOWLEDGE CHECK</span>
+                        <h3>Test What You Learned (+30 XP on 70%+ Pass)</h3>
+                    </div>
+                    <a href="{{ url_for('cyber.take_lesson_quiz', slug=lesson.slug) }}" class="panel-link">Open Dedicated Quiz View &rarr;</a>
+                </div>
+
+                <form method="POST" action="{{ url_for('cyber.take_lesson_quiz', slug=lesson.slug) }}" class="quiz-list">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% for q in questions %}
+                    <div class="quiz-question-card" style="padding:1.15rem;">
+                        <span class="topic-chip">Question {{ loop.index }} &bull; {{ q.question_type | replace('_', ' ') | upper }}</span>
+                        <h4 class="quiz-q-title">{{ q.question_text }}</h4>
+
+                        {% if q.question_type in ('mcq', 'scenario') %}
+                        <div class="quiz-options">
+                            {% for letter, opt_text in q.options.items() %}
+                            <label class="quiz-option-label">
+                                <input type="radio" name="q_{{ q.id }}" value="{{ letter }}" required>
+                                <span class="option-letter mono">{{ letter }}</span>
+                                <span>{{ opt_text }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        {% elif q.question_type == 'true_false' %}
+                        <div class="choice-pills">
+                            <label class="choice-pill"><input type="radio" name="q_{{ q.id }}" value="True" required> True</label>
+                            <label class="choice-pill"><input type="radio" name="q_{{ q.id }}" value="False" required> False</label>
+                        </div>
+                        {% elif q.question_type == 'fill_blank' %}
+                        <input type="text" name="q_{{ q.id }}" class="form-input" placeholder="Type your missing word or short phrase..." required>
+                        {% elif q.question_type == 'match' %}
+                        <div style="display:grid; gap:0.65rem;">
+                            {% set outer_q = q %}
+                            {% for left_item in outer_q.options.get('left', []) %}
+                            <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+                                <span style="min-width:170px; font-weight:600; font-size:0.9rem;">{{ left_item }}</span>
+                                <select name="q_{{ outer_q.id }}_m_{{ loop.index0 }}" class="form-input" style="flex:1; min-width:210px;" required>
+                                    <option value="">Select matching answer...</option>
+                                    {% for r_opt in outer_q.options.get('right', []) %}
+                                    <option value="{{ r_opt }}">{{ r_opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div>
+                        <button type="submit" class="btn btn-primary">Submit 5-Question Check &rarr;</button>
+                    </div>
+                </form>
+            </article>
+            {% endif %}
+
+            <!-- 14 & 15: Mark as Completed & Next Lesson Controls -->
+            <div class="lesson-action-bar">
+                <div>
+                    {% if is_completed %}
+                    <p class="completion-status-text text-safe">&#10003; Lesson completed and saved to your account!</p>
+                    {% else %}
+                    <p class="completion-status-text">Mark this lesson completed to earn <strong>+25 XP</strong> and unlock the next lesson.</p>
+                    {% endif %}
+                </div>
+
+                <div class="lesson-action-buttons">
+                    <form method="POST" action="{{ url_for('cyber.complete_lesson', slug=lesson.slug) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn {% if is_completed %}btn-outline-safe{% else %}btn-primary{% endif %}">
+                            {% if is_completed %}Completed &check;{% else %}Mark as Completed{% endif %}
+                        </button>
+                    </form>
+
+                    {% if next_lesson %}
+                    <a href="{{ url_for('cyber.lesson_detail', slug=next_lesson.slug) }}" class="btn btn-secondary">
+                        Next Lesson &rarr;
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('cyber.take_module_assessment', module_number=module.module_number) }}" class="btn btn-secondary">
+                        Module Assessment &rarr;
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <nav class="lesson-pager" aria-label="Lesson sequence navigation">
+                {% if prev_lesson %}
+                <a href="{{ url_for('cyber.lesson_detail', slug=prev_lesson.slug) }}" class="pager-card">
+                    <span class="pager-label">&larr; Previous Lesson</span>
+                    <span class="pager-title">{{ prev_lesson.title }}</span>
+                </a>
+                {% else %}
+                <div class="pager-card pager-disabled">
+                    <span class="pager-label">Start of Cybersecurity Path</span>
+                    <span class="pager-title">Module 1 &bull; Lesson 1</span>
+                </div>
+                {% endif %}
+
+                {% if next_lesson %}
+                <a href="{{ url_for('cyber.lesson_detail', slug=next_lesson.slug) }}" class="pager-card pager-next">
+                    <span class="pager-label">Next Lesson &rarr;</span>
+                    <span class="pager-title">{{ next_lesson.title }}</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('cyber.achievements') }}" class="pager-card pager-next">
+                    <span class="pager-label">Curriculum Complete &rarr;</span>
+                    <span class="pager-title">View Badges &amp; Certificates</span>
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+</section>
+{% endblock %}
