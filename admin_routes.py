@@ -141,7 +141,7 @@ def _save_uploaded_asset(file_storage, subdir: str, allowed_exts: set[str], labe
             f"Vercel uses a read-only filesystem. Please provide an external HTTPS URL for {label} (or upload images under 250 KB)."
         )
 
-    upload_dir = Path(current_app.root_path) / "static" / "uploads" / subdir
+    upload_dir = Path(current_app.static_folder) / "uploads" / subdir
     upload_dir.mkdir(parents=True, exist_ok=True)
     unique_name = f"{uuid.uuid4().hex[:10]}_{filename}"
     file_storage.save(upload_dir / unique_name)

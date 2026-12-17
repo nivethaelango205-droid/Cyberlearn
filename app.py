@@ -70,7 +70,8 @@ if ENV_FILE.is_file():
 
 app = Flask(
     __name__,
-    static_folder=str(BASE_DIR / "static"),
+    static_folder=str(BASE_DIR / "public" / "static"),
+    static_url_path="/static",
     template_folder=str(BASE_DIR / "templates"),
 )
 if os.getenv("VERCEL"):
